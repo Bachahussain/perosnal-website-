@@ -34,7 +34,7 @@
 
     <!-- Custom CSS -->
         <!-- Arsh Khachatrian Style 3D Virtual Studio CSS -->
-    <link rel="stylesheet" href="studio-3d.css?v=2">
+    <link rel="stylesheet" href="studio-3d.css?v=3">
     <!-- GSAP for Smooth 3D Spatial Camera Animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <link rel="stylesheet" href="style.css?v=18">
@@ -238,15 +238,6 @@
                             </div>
                             <div class="popover-row">
                                 <div class="popover-label-group">
-                                    <span class="popover-label"><i class="fas fa-motorcycle"></i> Cruise Scooter</span>
-                                    <span class="popover-desc">Vespa ride & audio</span>
-                                </div>
-                                <button type="button" class="popover-action-btn" id="popoverVespaBtn">
-                                    Ride Vespa
-                                </button>
-                            </div>
-                            <div class="popover-row">
-                                <div class="popover-label-group">
                                     <span class="popover-label"><i class="fas fa-cube"></i> 3D Motion</span>
                                     <span class="popover-desc">Parallax & tilts</span>
                                 </div>
@@ -325,10 +316,6 @@
                             </button>
                         </div>
                         <div class="mobile-control-row">
-                            <span class="mobile-control-label"><i class="fas fa-motorcycle"></i> Cruise Scooter</span>
-                            <button type="button" class="popover-action-btn" id="mobileVespaBtn">Ride Vespa</button>
-                        </div>
-                        <div class="mobile-control-row">
                             <span class="mobile-control-label"><i class="fas fa-cube"></i> 3D Motion</span>
                             <button type="button" class="popover-switch checked" id="mobileMotionToggle" role="switch" aria-checked="true" aria-label="Toggle 3D motion">
                                 <span class="switch-knob"></span>
@@ -364,14 +351,6 @@
                         <canvas class="studio-particles-canvas" id="studioParticlesCanvas"></canvas>
 
                         <!-- Clickable 3D Interactive Hotspots -->
-                        <!-- 1. Projects Gallery Wall -->
-                        <div class="studio-hotspot hotspot-projects" data-action="projects" title="Click to inspect Projects Wall &amp; Case Studies">
-                            <div class="studio-hotspot-inner">
-                                <span class="studio-hotspot-dot"></span>
-                                <span>Projects &amp; Case Studies</span>
-                            </div>
-                        </div>
-
                         <!-- 2. Framed Portrait on Terracotta Wall -->
                         <div class="studio-hotspot hotspot-portrait" data-action="portrait" title="Click to view About Me &amp; Bio">
                             <div class="studio-hotspot-inner">
@@ -390,37 +369,13 @@
                             </div>
                         </div>
 
-                        <!-- 5. Vintage Turntable Foreground -->
-                        <div class="studio-hotspot hotspot-turntable" data-action="turntable" title="Click to toggle Relaxing Lo-Fi Ambient Music">
-                            <div class="studio-hotspot-inner">
-                                <span class="studio-hotspot-dot"></span>
-                                <span><i class="fas fa-music"></i> Relaxing Lo-Fi</span>
-                            </div>
-                        </div>
-
-                        
-                        <!-- Interactive Moving Motorcycle (Yellow Vespa Scooter) -->
-                        <div class="studio-vespa-animator" id="studioVespaMotorcycle" data-action="vespa" title="Click to drive motorcycle across the room!">
-                            <div class="vespa-headlight-glow"></div>
-                        </div>
-
-                        <!-- 6. Motorcycle Cruise Hotspot -->
-                        <div class="studio-hotspot hotspot-vespa" data-action="vespa" id="vespaHotspot" title="Click to drive motorcycle across the room!">
-                            <div class="studio-hotspot-inner">
-                                <span class="studio-hotspot-dot"></span>
-                                <span><i class="fas fa-motorcycle"></i> Cruise Motorcycle</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
-                <!-- Bottom HUD: WhatsApp Floating Button, Camera Status, Audio Toggle & Teal Chat Bubble -->
+                <!-- Bottom HUD: Camera Status, Audio Toggle & Teal Chat Bubble -->
                 <div class="studio-bottom-hud">
-                    <!-- Left: Green WhatsApp Button & Camera Status -->
+                    <!-- Left: Camera Status -->
                     <div class="studio-bottom-left-group">
-                        <a href="https://wa.me/923126838112" target="_blank" rel="noreferrer" class="studio-whatsapp-floating-btn" title="Chat on WhatsApp">
-                            <i class="fab fa-whatsapp"></i>
-                        </a>
                         <div class="studio-camera-status">
                             <span class="studio-status-pulse"></span>
                             <span class="studio-status-text">Camera: <strong id="studioCurrentViewName">Overview</strong></span>

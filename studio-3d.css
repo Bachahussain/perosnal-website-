@@ -559,6 +559,9 @@
   .studio-bottom-hud {
     padding: 16px 20px 20px;
   }
+  .studio-bottom-left-group {
+    padding-left: 62px;
+  }
   .case-study-grid {
     grid-template-columns: 1fr;
   }
@@ -1809,6 +1812,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-left: 70px;
 }
 .studio-bottom-right-group {
   display: flex;
