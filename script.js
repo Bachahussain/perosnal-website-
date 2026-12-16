@@ -555,6 +555,48 @@ document.addEventListener('DOMContentLoaded', () => {
         chatbotInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChat(); });
     }
 
+    // 14b. Resume Preview Lightbox Modal
+    const resumePreviewBtn = document.getElementById('resumePreviewBtn');
+    const resumeLightbox = document.getElementById('resumeLightbox');
+    const resumeLightboxClose = document.getElementById('resumeLightboxClose');
+    const resumeLightboxContent = document.getElementById('resumeLightboxContent');
+    const resumeDocSheet = document.getElementById('resumeDocSheet');
+
+    if (resumePreviewBtn && resumeLightbox) {
+        const openResumeLightbox = () => {
+            if (resumeLightboxContent && resumeDocSheet && resumeLightboxContent.childElementCount === 0) {
+                const fullSheet = resumeDocSheet.cloneNode(true);
+                fullSheet.removeAttribute('id');
+                fullSheet.classList.add('cv-sheet--full');
+                resumeLightboxContent.appendChild(fullSheet);
+            }
+            resumeLightbox.classList.add('active');
+            resumeLightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeResumeLightbox = () => {
+            resumeLightbox.classList.remove('active');
+            resumeLightbox.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+
+        resumePreviewBtn.addEventListener('click', openResumeLightbox);
+        if (resumeLightboxClose) {
+            resumeLightboxClose.addEventListener('click', closeResumeLightbox);
+        }
+        resumeLightbox.addEventListener('click', (e) => {
+            if (e.target === resumeLightbox) {
+                closeResumeLightbox();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && resumeLightbox.classList.contains('active')) {
+                closeResumeLightbox();
+            }
+        });
+    }
+
     // 15a. Stats Counter Animation
     const statsSection = document.querySelector('.stats-bar-container');
     const stats = document.querySelectorAll('.stat-value');
