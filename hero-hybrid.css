@@ -3,14 +3,57 @@
    Deep navy / charcoal canvas · Amber highlights · Architectural glassmorphism
    ========================================================================== */
 
-/* Subtle breathing room for centered top navbar with updated subtitle */
+/* Responsive breathing room for centered top navbar across desktop & zoom levels */
+.top-navbar {
+  max-width: min(1180px, calc(100% - 24px)) !important;
+}
+
+.top-navbar .nav-container {
+  min-width: 0;
+  gap: 8px !important;
+}
+
+.top-navbar .nav-actions-group {
+  flex-shrink: 0;
+}
+
 @media (min-width: 1100px) {
-  .top-navbar {
-    max-width: 1180px !important;
-  }
   .nav-brand-sub {
-    letter-spacing: 0.06em !important;
-    font-size: 10.5px !important;
+    letter-spacing: 0.05em !important;
+    font-size: 10px !important;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1260px) {
+  .top-navbar .nav-link {
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    gap: 6px !important;
+  }
+  .top-navbar .nav-brand-name {
+    font-size: 14px !important;
+  }
+  .top-navbar .nav-brand-sub {
+    display: none !important;
+  }
+}
+
+@media (min-width: 820px) and (max-width: 1099px) {
+  .top-navbar {
+    width: calc(100% - 24px) !important;
+    left: 12px !important;
+    right: 12px !important;
+  }
+  .top-navbar .nav-link {
+    padding: 0 9px !important;
+    font-size: 12.8px !important;
+    gap: 5px !important;
+  }
+  .top-navbar .nav-link i {
+    font-size: 13.5px !important;
+  }
+  .top-navbar .nav-brand-name {
+    font-size: 13.5px !important;
   }
 }
 
@@ -253,11 +296,11 @@
     0 0 100px rgba(245, 158, 11, 0.09);
 }
 
-/* Fullscreen / Expanded 3D Studio Mode when user clicks "Enter 3D Studio" */
+/* Fullscreen / Expanded 3D Studio Mode (portaled to document.body to escape stacking contexts) */
 .hero-studio-stage.is-expanded {
   position: fixed;
   inset: 0;
-  z-index: 10100; /* Above fixed .top-navbar (10050) so Back button is always visible */
+  z-index: 20000;
   width: 100vw;
   height: 100vh;
   height: 100svh;
@@ -530,24 +573,38 @@
   font-weight: 600;
 }
 
-/* Interactive Project / Portrait Inspection Glass Card */
+/* Interactive Project / Portrait / Code Inspection Glass Card — strictly bounded between topbar and bottom controls */
 .hero-studio-info-card {
   position: absolute;
-  right: 16px;
-  bottom: 66px;
+  right: 12px;
+  top: auto;
+  bottom: 58px;
   z-index: 7;
-  width: min(310px, calc(100% - 32px));
-  padding: 16px;
+  width: min(292px, calc(100% - 24px));
+  max-height: calc(100% - 118px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(9, 14, 26, 0.9);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: rgba(9, 14, 26, 0.94);
+  border: 1px solid rgba(251, 191, 36, 0.32);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
   transform: translateY(10px);
   opacity: 0;
   pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.35) transparent;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.hero-studio-stage.is-expanded .hero-studio-info-card {
+  right: 16px;
+  bottom: 70px;
+  width: min(338px, calc(100vw - 32px));
+  max-height: calc(100svh - 140px);
+  padding: 16px;
 }
 
 .hero-studio-info-card.is-open {
@@ -560,13 +617,13 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .hero-studio-info-kicker {
   font-family: 'Inter', sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
   color: #fbbf24;
   display: block;
@@ -575,11 +632,11 @@
 
 .hero-studio-info-title {
   font-family: 'Sora', 'Poppins', sans-serif;
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #f8fafc;
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
 .hero-studio-info-close {
@@ -607,14 +664,16 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 3px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.hero-studio-info-tabs[hidden] {
-  display: none;
+.hero-studio-info-tabs[hidden],
+.hero-studio-info-thumb[hidden],
+.hero-studio-code-preview[hidden] {
+  display: none !important;
 }
 
 .hero-info-tab {
@@ -622,9 +681,9 @@
   background: transparent;
   color: #94a3b8;
   font-family: 'Inter', sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  padding: 5px 6px;
+  padding: 4px 6px;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
@@ -644,37 +703,70 @@
 
 .hero-studio-info-thumb {
   width: 100%;
-  height: 128px;
+  height: 94px;
   object-fit: cover;
   object-position: top center;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #0a101d;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: block;
+}
+
+.hero-studio-stage.is-expanded .hero-studio-info-thumb {
+  height: 136px;
 }
 
 /* Show full portrait cleanly without cropping Bacha's face */
 .hero-studio-info-thumb.is-portrait {
-  height: 168px;
+  height: 118px;
   object-fit: contain;
   object-position: center center;
   background: radial-gradient(circle at 50% 35%, #16233b 0%, #090e1a 100%);
 }
 
+.hero-studio-stage.is-expanded .hero-studio-info-thumb.is-portrait {
+  height: 172px;
+}
+
+/* Real TypeScript code card preview shown when clicking Code */
+.hero-studio-code-preview {
+  margin: 0 0 8px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: #070b14;
+  color: #e2e8f0;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.hero-studio-stage.is-expanded .hero-studio-code-preview {
+  font-size: 0.72rem;
+  padding: 12px 14px;
+}
+
+.hero-studio-code-preview .tok-kw { color: #c084fc; }
+.hero-studio-code-preview .tok-id { color: #fbbf24; }
+.hero-studio-code-preview .tok-prop { color: #94a3b8; }
+.hero-studio-code-preview .tok-str { color: #86efac; }
+
 .hero-studio-info-desc {
   font-family: 'Inter', sans-serif;
-  font-size: 0.81rem;
-  line-height: 1.5;
+  font-size: 0.77rem;
+  line-height: 1.46;
   color: #cbd5e1;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .hero-studio-info-tech {
   font-family: 'Fira Code', monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: #94a3b8;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
 }
 
 .hero-studio-info-actions {
@@ -689,10 +781,10 @@
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  padding: 8px 12px;
+  padding: 7px 10px;
   border-radius: 8px;
   font-family: 'Inter', sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -953,20 +1045,21 @@
 /* ── Floating Contact Dock (overlap-free across desktop, tablet & mobile) ── */
 .floating-contact-dock {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 16px;
+  bottom: 16px;
   z-index: 2100;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .floating-contact-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .floating-contact-dock .whatsapp-float,
@@ -976,12 +1069,12 @@
   right: auto !important;
   bottom: auto !important;
   left: auto !important;
-  width: 46px !important;
-  height: 46px !important;
-  font-size: 1.25rem !important;
+  width: 42px !important;
+  height: 42px !important;
+  font-size: 1.15rem !important;
   border-radius: 50% !important;
   animation: none !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
 }
@@ -1010,13 +1103,13 @@
 
 .contact-dock-toggle {
   display: none;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 1px solid rgba(251, 191, 36, 0.45);
   background: rgba(11, 17, 32, 0.92);
   color: #fbbf24;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -1033,10 +1126,10 @@
   outline-offset: 2px;
 }
 
-/* Keep Back-to-Top neatly clear of the dock */
+/* Keep Back-to-Top neatly left of the horizontal dock */
 .back-to-top {
-  right: 78px !important;
-  bottom: 22px !important;
+  right: 118px !important;
+  bottom: 16px !important;
   width: 42px !important;
   height: 42px !important;
   font-size: 0.95rem !important;
@@ -1045,15 +1138,17 @@
 
 /* Keep Chatbot drawer clear of the dock */
 .chatbot-container {
-  right: 20px !important;
-  bottom: 134px !important;
+  right: 16px !important;
+  bottom: 72px !important;
   z-index: 2150 !important;
 }
 
-/* Hide floating contact controls while fullscreen 3D Studio is open */
+/* Hide navbar and floating contact controls while fullscreen 3D Studio is open; step dock aside while hero info card is open */
+body.studio-3d-open .top-navbar,
 body.studio-3d-open .floating-contact-dock,
 body.studio-3d-open .back-to-top,
-body.studio-3d-open .chatbot-container {
+body.studio-3d-open .chatbot-container,
+body.hero-info-open .floating-contact-dock {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
@@ -1062,6 +1157,7 @@ body.studio-3d-open .chatbot-container {
 /* Compact collapsible contact menu on mobile (<768px) */
 @media (max-width: 767px) {
   .floating-contact-dock {
+    flex-direction: column;
     right: 16px;
     bottom: 16px;
   }
@@ -1077,6 +1173,7 @@ body.studio-3d-open .chatbot-container {
   }
 
   .floating-contact-actions {
+    flex-direction: column;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -1093,8 +1190,8 @@ body.studio-3d-open .chatbot-container {
   }
 
   .back-to-top {
-    right: 74px !important;
-    bottom: 19px !important;
+    right: 72px !important;
+    bottom: 18px !important;
     width: 42px !important;
     height: 42px !important;
   }
@@ -1102,7 +1199,7 @@ body.studio-3d-open .chatbot-container {
   .chatbot-container {
     width: calc(100% - 24px) !important;
     right: 12px !important;
-    bottom: 76px !important;
+    bottom: 72px !important;
     max-height: 70svh !important;
   }
 }

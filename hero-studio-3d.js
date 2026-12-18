@@ -60,8 +60,9 @@ const STUDIO_PROJECTS = {
   code: {
     id: 'code-stack',
     kicker: 'Engineering Stack',
-    title: 'Clean Architecture & APIs',
-    image: 'digital-agency.png',
+    title: 'Code & Architecture',
+    image: '',
+    isCode: true,
     desc: 'From responsive UI interfaces and WebGL scenes to Node.js REST APIs, MongoDB schemas, and reliable production deployments.',
     tech: 'TypeScript · Express · MySQL · Three.js',
     liveUrl: '#skills',
@@ -348,6 +349,7 @@ function initHeroStudio() {
   const infoKicker = document.getElementById('heroInfoKicker');
   const infoTitle = document.getElementById('heroInfoTitle');
   const infoThumb = document.getElementById('heroInfoThumb');
+  const infoCodeBlock = document.getElementById('heroInfoCodeBlock');
   const infoDesc = document.getElementById('heroInfoDesc');
   const infoTech = document.getElementById('heroInfoTech');
   const infoPrimaryLink = document.getElementById('heroInfoPrimaryLink');
@@ -411,11 +413,26 @@ function initHeroStudio() {
   let onResizeFn = null;
   let setExpandedFn = null;
 
+  // Move #heroStudioStage directly onto document.body while expanded so no ancestor stacking context hides ← Back
+  const stageHomeMarker = document.createComment('hero-studio-home-slot');
+  function portalStage(expand) {
+    if (expand) {
+      if (stage.parentNode && stage.parentNode !== document.body) {
+        stage.parentNode.insertBefore(stageHomeMarker, stage);
+        document.body.appendChild(stage);
+      }
+    } else if (stageHomeMarker.parentNode && stage.parentNode === document.body) {
+      stageHomeMarker.parentNode.insertBefore(stage, stageHomeMarker);
+      stageHomeMarker.parentNode.removeChild(stageHomeMarker);
+    }
+  }
+
   if (isSmallMobile) {
     enableFallback();
     if (enterBtn) {
       enterBtn.addEventListener('click', () => {
         stage.classList.remove('is-fallback');
+        portalStage(true);
         isExpanded = true;
         stage.classList.add('is-expanded');
         document.body.classList.add('studio-3d-open');
@@ -431,6 +448,7 @@ function initHeroStudio() {
         else {
           isExpanded = false;
           stage.classList.remove('is-expanded');
+          portalStage(false);
           document.body.classList.remove('studio-3d-open');
           document.body.style.overflow = '';
         }
@@ -1010,9 +1028,18 @@ function initHeroStudio() {
       }
       infoKicker.textContent = data.kicker;
       infoTitle.textContent = data.title;
-      infoThumb.src = data.image;
-      infoThumb.alt = data.title;
-      infoThumb.classList.toggle('is-portrait', key === 'portrait');
+      if (data.isCode) {
+        if (infoThumb) infoThumb.hidden = true;
+        if (infoCodeBlock) infoCodeBlock.hidden = false;
+      } else {
+        if (infoCodeBlock) infoCodeBlock.hidden = true;
+        if (infoThumb) {
+          infoThumb.hidden = false;
+          infoThumb.src = data.image;
+          infoThumb.alt = data.title;
+          infoThumb.classList.toggle('is-portrait', key === 'portrait');
+        }
+      }
       infoDesc.textContent = data.desc;
       infoTech.textContent = data.tech;
       infoPrimaryLink.href = data.liveUrl;
@@ -1026,12 +1053,14 @@ function initHeroStudio() {
       }
       infoCard.classList.add('is-open');
       stage.classList.add('has-info-open');
+      document.body.classList.add('hero-info-open');
     }
 
     function closeInfoCard() {
       activeKey = null;
       if (infoCard) infoCard.classList.remove('is-open');
       stage.classList.remove('has-info-open');
+      document.body.classList.remove('hero-info-open');
     }
 
     function flyToPreset(presetName) {
@@ -1168,10 +1197,11 @@ function initHeroStudio() {
       }
     });
 
-    // Expanded 3D Studio mode ("Enter 3D Studio")
+    // Expanded 3D Studio mode ("Enter 3D Studio") — portaled to body so ← Back is always visible
     function setExpandedMode(expand) {
       isExpanded = expand;
       if (expand) stage.classList.remove('is-fallback');
+      portalStage(expand);
       stage.classList.toggle('is-expanded', expand);
       document.body.classList.toggle('studio-3d-open', expand);
       controls.enableZoom = expand;
