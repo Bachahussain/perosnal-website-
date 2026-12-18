@@ -165,10 +165,9 @@
     const modalContent = document.getElementById('studioModalContent');
     const modalClose = document.getElementById('studioModalClose');
 
-    if (!canvasContainer) return;
-
-    // A. Camera Waypoint Transitions
+    // A. Camera Waypoint Transitions (guarded for replaced legacy hero)
     function setWaypoint(targetKey) {
+      if (!canvasContainer) return;
       const transform = WAYPOINT_TRANSFORMS[targetKey] || WAYPOINT_TRANSFORMS.overview;
       canvasContainer.style.transform = transform;
 
@@ -321,6 +320,7 @@
           canvasContainer.style.transform = "scale(1) translate(0, 0)";
         }
       }
+      window.dispatchEvent(new CustomEvent("studio-motion-toggle", { detail: { enabled: motionEnabled } }));
     }
 
     if (popoverMotionToggle) popoverMotionToggle.addEventListener("click", toggleMotion);

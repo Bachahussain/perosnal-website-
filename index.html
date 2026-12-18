@@ -38,6 +38,8 @@
     <!-- GSAP for Smooth 3D Spatial Camera Animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <link rel="stylesheet" href="style.css?v=20">
+    <!-- Hybrid 3D Homepage Hero CSS (scoped to #home) -->
+    <link rel="stylesheet" href="hero-hybrid.css?v=1">
 
     <!-- Preloader: Fast instant loader -->
     <script>
@@ -165,7 +167,7 @@
                     <span class="nav-brand-tile">BH</span>
                     <div class="nav-brand-text">
                         <span class="nav-brand-name">Bacha Hussain</span>
-                        <span class="nav-brand-sub">FULL STACK DEVELOPER</span>
+                        <span class="nav-brand-sub">CREATIVE FULL-STACK DEVELOPER</span>
                     </div>
                 </a>
 
@@ -333,41 +335,126 @@
         <!-- Main Content -->
         <main class="main-content" id="main-content">
 
-            <!-- Hero Section: 3D Interactive Virtual Studio -->
-            <section id="home" class="studio-hero-section">
-                <!-- 3D Viewport Stage (Full Screen Immersive Canvas) -->
-                <div class="studio-viewport" id="studioViewport">
-                    <div class="studio-canvas-container" id="studioCanvasContainer">
-                        <!-- High-Resolution Architectural 3D Studio Render (with Real Framed Portrait of Bacha Hussain) -->
-                        <img src="studio-gallery-bg.jpg?v=2" alt="Bacha Hussain 3D Virtual Studio Experience" class="studio-render-img" id="studioRenderImg">
+            <!-- Hero Section: Hybrid 3D Interactive Developer Studio -->
+            <section id="home" class="hero-hybrid-section" aria-label="Introduction and interactive 3D studio">
+                <div class="hero-hybrid-container">
+                    <!-- LEFT COLUMN: Brand Message, Actions & Core Stack -->
+                    <div class="hero-hybrid-copy">
+                        <div class="hero-hybrid-availability">
+                            <span class="hero-hybrid-availability-rule" aria-hidden="true"></span>
+                            <span>Available for Full-Stack &amp; 3D Web Projects</span>
+                        </div>
 
-                        <!-- Three.js Ambient Particle Overlay -->
-                        <canvas class="studio-particles-canvas" id="studioParticlesCanvas"></canvas>
+                        <h1 class="hero-hybrid-headline">
+                            I build digital experiences that <span class="hero-hybrid-headline-accent">move ideas forward.</span>
+                        </h1>
 
-                        <!-- Clickable 3D Interactive Hotspots -->
-                        <!-- 2. Framed Portrait on Terracotta Wall -->
+                        <p class="hero-hybrid-description">
+                            I design and develop modern web applications, immersive 3D experiences, and reliable full-stack systems — from idea to launch.
+                        </p>
+
+                        <div class="hero-hybrid-actions">
+                            <a href="#portfolio" class="hero-btn-primary">
+                                <span>Explore My Projects</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" class="hero-btn-secondary" id="enter3DStudioBtn">
+                                <i class="fas fa-cube" aria-hidden="true"></i>
+                                <span>Enter 3D Studio</span>
+                            </button>
+                        </div>
+
+                        <div class="hero-hybrid-tech-row">
+                            <span class="hero-hybrid-tech-label">Core stack</span>
+                            <div class="hero-hybrid-tech-list" aria-label="Core technologies">
+                                <span>React</span>
+                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
+                                <span>Next.js</span>
+                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
+                                <span>Node.js</span>
+                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
+                                <span>MongoDB</span>
+                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
+                                <span>Three.js</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Bottom HUD: Teal Chat Bubble -->
-                <div class="studio-bottom-hud">
-                    <div class="studio-bottom-left-group"></div>
+                    <!-- RIGHT COLUMN: Real Interactive Three.js 3D Development Studio -->
+                    <div class="hero-studio-stage" id="heroStudioStage">
+                        <div class="hero-studio-canvas-wrap" id="heroStudioCanvasWrap" role="application" aria-label="Interactive 3D developer workstation showing Bacha Hussain's projects and portrait"></div>
 
-                    <!-- Right: Teal Chat Bubble Button -->
-                    <div class="studio-bottom-right-group">
-                        <a href="#contact" class="studio-teal-chat-bubble-btn" title="Open Direct Chat">
-                            <i class="fas fa-comments"></i>
-                        </a>
-                    </div>
-                </div>
+                        <div class="hero-studio-vignette" aria-hidden="true"></div>
 
-                <!-- Slide-out Case Study Modal / Drawer -->
-                <div class="studio-modal-overlay" id="studioModalOverlay" role="dialog" aria-modal="true">
-                    <div class="studio-modal-card">
-                        <button class="studio-modal-close" id="studioModalClose" aria-label="Close Case Study">
-                            <i class="fas fa-times"></i>
-                        </button>
-                        <div id="studioModalContent"></div>
+                        <div class="hero-studio-topbar">
+                            <div class="hero-studio-hint">
+                                <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+                                <span>Drag to orbit &middot; Click a screen</span>
+                            </div>
+                            <button type="button" class="hero-studio-exit-btn" id="exit3DStudioBtn" aria-label="Exit fullscreen 3D Studio">
+                                <i class="fas fa-times" aria-hidden="true"></i>
+                                <span>Exit Studio</span>
+                            </button>
+                        </div>
+
+                        <div class="hero-studio-hotspots" id="heroStudioHotspots"></div>
+
+                        <div class="hero-studio-loader" id="heroStudioLoader">
+                            <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
+                            <span>Loading 3D studio&hellip;</span>
+                        </div>
+
+                        <div class="hero-studio-controls" role="group" aria-label="3D studio camera presets">
+                            <button type="button" class="hero-studio-cam-btn is-active" data-cam="overview">Overview</button>
+                            <button type="button" class="hero-studio-cam-btn" data-cam="projects">Projects</button>
+                            <button type="button" class="hero-studio-cam-btn" data-cam="portrait">Portrait</button>
+                            <button type="button" class="hero-studio-cam-btn" data-cam="code">Code</button>
+                        </div>
+
+                        <aside class="hero-studio-info-card" id="heroStudioInfoCard" aria-live="polite" aria-label="Selected studio item details">
+                            <div class="hero-studio-info-header">
+                                <div>
+                                    <span class="hero-studio-info-kicker" id="heroInfoKicker">Featured Project</span>
+                                    <h2 class="hero-studio-info-title" id="heroInfoTitle">Project Title</h2>
+                                </div>
+                                <button type="button" class="hero-studio-info-close" id="heroInfoCloseBtn" aria-label="Close inspection card">
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <img src="afg_community_project.png" alt="" class="hero-studio-info-thumb" id="heroInfoThumb">
+                            <p class="hero-studio-info-desc" id="heroInfoDesc"></p>
+                            <p class="hero-studio-info-tech" id="heroInfoTech"></p>
+                            <div class="hero-studio-info-actions">
+                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--primary" id="heroInfoPrimaryLink" target="_blank" rel="noopener noreferrer">Open Live Project</a>
+                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--ghost">All Projects</a>
+                            </div>
+                        </aside>
+
+                        <!-- Mobile & No-WebGL Fallback Showcase (uses real portrait & actual project interfaces) -->
+                        <div class="hero-studio-fallback" aria-label="Studio showcase preview">
+                            <div class="hero-fallback-portrait-card">
+                                <img src="bacha-portrait-avatar.png" alt="Portrait of Bacha Hussain" class="hero-fallback-portrait">
+                                <div class="hero-fallback-meta">
+                                    <strong>Bacha Hussain</strong>
+                                    <span>Creative Full-Stack Developer</span>
+                                    <small>Tap &ldquo;Enter 3D Studio&rdquo; for the interactive room</small>
+                                </div>
+                            </div>
+                            <div class="hero-fallback-grid">
+                                <a href="https://afg-student-community.vercel.app" target="_blank" rel="noopener noreferrer" class="hero-fallback-project">
+                                    <img src="afg_community_project.png" alt="PUNJ-AFG Connect interface">
+                                    <span>PUNJ-AFG Connect</span>
+                                </a>
+                                <a href="https://statistic-dishboard-kv315wp6v-bachahussains-projects.vercel.app/" target="_blank" rel="noopener noreferrer" class="hero-fallback-project">
+                                    <img src="dashboard.png" alt="Statistics and Analytics Dashboard interface">
+                                    <span>Analytics Dashboard</span>
+                                </a>
+                                <a href="https://bachahussain.github.io/gem_store/" target="_blank" rel="noopener noreferrer" class="hero-fallback-project">
+                                    <img src="gemstone.jpg.png" alt="Gemstone Online Store interface">
+                                    <span>Gemstone Store</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -2218,6 +2305,8 @@
     <script type="module" src="butterfly.js?v=2"></script>
     <!-- 3D Studio Walkthrough Script -->
     <script src="studio-3d.js?v=2"></script>
+    <!-- Interactive Three.js Hybrid Hero Studio -->
+    <script type="module" src="hero-studio-3d.js?v=1"></script>
 </body>
 
 </html>
