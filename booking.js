@@ -1701,20 +1701,28 @@ function closeAdminModal() {
     document.body.style.overflow = '';
 }
 
-async function handleAdminSignIn() {
-    await ensureFirebase();
+function handleAdminSignIn() {
     if (!firebaseReady || !auth || !googleProvider) {
-        state.adminError = 'Firebase Authentication is not ready yet.';
+        state.adminError = 'Authentication is still initializing. Please wait a moment and click Sign in again.';
+        ensureFirebase();
         renderAdminModalBody();
         return;
     }
     state.adminError = '';
-    try {
-        await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-        state.adminError = error instanceof Error ? error.message : 'Sign-in was cancelled or failed.';
+    // Call signInWithPopup synchronously inside the click event so browsers preserve the user gesture.
+    signInWithPopup(auth, googleProvider).catch((error) => {
+        const code = error?.code || '';
+        if (code === 'auth/popup-blocked') {
+            state.adminError = 'Your browser blocked the Google Sign-In popup. Allow popups for this site in the address bar (or open the app in a full browser tab) and click Sign in again.';
+        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            state.adminError = 'Sign-in window was closed before completing login. Click Sign in with Google to try again.';
+        } else if (code === 'auth/unauthorized-domain') {
+            state.adminError = 'This domain is not yet authorized in Firebase Authentication. Add it under Authentication → Settings → Authorized domains in the Firebase Console.';
+        } else {
+            state.adminError = error instanceof Error ? error.message : 'Sign-in failed. Please try again.';
+        }
         renderAdminModalBody();
-    }
+    });
 }
 
 async function handleAdminSignOut() {
