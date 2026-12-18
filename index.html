@@ -40,6 +40,8 @@
 <link rel="stylesheet" href="style.css?v=20">
     <!-- Hybrid 3D Homepage Hero CSS (scoped to #home) -->
     <link rel="stylesheet" href="hero-hybrid.css?v=4">
+    <!-- Consultation Booking System & Admin Dashboard CSS -->
+    <link rel="stylesheet" href="booking.css?v=1">
 
     <!-- Preloader: Fast instant loader -->
     <script>
@@ -261,7 +263,7 @@
                         </a>
                         <span class="nav-tooltip" role="tooltip">Download CV (PDF)</span>
                     </div>
-                    <a href="#contact" class="nav-btn-primary" aria-label="Book a call">
+                    <a href="#booking" class="nav-btn-primary" aria-label="Book a call">
                         <i class="fas fa-paper-plane"></i>
                         <span>Book a call</span>
                     </a>
@@ -330,7 +332,7 @@
                             <i class="fas fa-download"></i>
                             <span>Download CV</span>
                         </a>
-                        <a href="#contact" class="nav-btn-primary mobile-btn-full" aria-label="Book a call">
+                        <a href="#booking" class="nav-btn-primary mobile-btn-full" aria-label="Book a call">
                             <i class="fas fa-paper-plane"></i>
                             <span>Book a call</span>
                         </a>
@@ -2167,6 +2169,27 @@
             </section>
 
             <!-- Contact Section -->
+            <!-- Consultation Booking Section -->
+            <section id="booking" class="booking-section" aria-label="Book a consultation">
+                <div class="booking-shell">
+                    <div class="booking-header-row">
+                        <div class="booking-header-copy">
+                            <span class="booking-eyebrow"><i class="fas fa-calendar-check" aria-hidden="true"></i> Online Booking</span>
+                            <h2 class="section-title" style="text-align: left; margin: 0;">Book a Consultation</h2>
+                            <p class="booking-subtitle">Choose a service grounded in my verified web development, Amazon e-commerce, digital marketing, and Gemini AI experience. Reserve a real date and time slot in six quick steps.</p>
+                        </div>
+                        <button type="button" class="booking-admin-trigger" id="openBookingAdminBtn">
+                            <i class="fas fa-user-shield" aria-hidden="true"></i>
+                            <span>Admin Dashboard</span>
+                        </button>
+                    </div>
+
+                    <div class="booking-card" id="bookingCardRoot"></div>
+
+                    <p class="booking-alt-link">Prefer a quick message instead? <a href="#contact">Use the standard contact form below</a>.</p>
+                </div>
+            </section>
+
             <section id="contact">
                 <div class="section-watermark">Contact</div>
                 <header class="section-header fade-up">
@@ -2314,8 +2337,30 @@
     <script type="module" src="butterfly.js?v=2"></script>
     <!-- 3D Studio Walkthrough Script -->
     <script src="studio-3d.js?v=2"></script>
+    <!-- Consultation Booking Admin Dashboard Modal -->
+    <div id="bookingAdminModal" class="admin-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bookingAdminTitle">
+        <div class="admin-modal-backdrop" id="bookingAdminBackdrop"></div>
+        <div class="admin-modal-dialog">
+            <header class="admin-modal-head">
+                <div>
+                    <h3 id="bookingAdminTitle">Booking Administration Dashboard</h3>
+                    <p>Manage incoming consultations, filter by service category, and release cancelled time slots.</p>
+                </div>
+                <div class="admin-head-actions">
+                    <button type="button" class="booking-btn-secondary" id="adminSignOutBtn" style="display: none; padding: 8px 14px; font-size: 0.82rem;">Sign Out</button>
+                    <button type="button" class="admin-close-btn" id="closeBookingAdminBtn" aria-label="Close admin dashboard">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+            <div class="admin-modal-body" id="adminModalBody"></div>
+        </div>
+    </div>
+
     <!-- Interactive Three.js Hybrid Hero Studio -->
     <script type="module" src="hero-studio-3d.js?v=4"></script>
+    <!-- Consultation Booking System Module (Firebase Firestore + Auth + EmailJS) -->
+    <script type="module" src="booking.js?v=1"></script>
 </body>
 
 </html>

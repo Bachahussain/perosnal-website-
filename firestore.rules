@@ -1,0 +1,229 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Security Primitives
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'hussainllc11@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // ------------------------------------------------------------------
+    function isValidCategoryId(catId) {
+      return catId is string && catId in [
+        'fullstack-web',
+        'frontend-dev',
+        'backend-api',
+        'ecommerce-dev',
+        'amazon-wholesale',
+        'amazon-startup',
+        'product-research',
+        'digital-marketing',
+        'social-media-marketing',
+        'ai-agent-dev',
+        'ai-workflow-automation',
+        'ai-integration',
+        'general-consultation'
+      ];
+    }
+
+    function isValidMeetingType(meetingType) {
+      return meetingType is string && meetingType in [
+        'Google Meet Video Call',
+        'WhatsApp Voice / Video Call',
+        'Zoom Video Call',
+        'Email Async Consultation'
+      ];
+    }
+
+    function isValidCategoryDetails(details) {
+      return details is map &&
+        details.keys().hasOnly([
+          'websiteRequirements',
+          'keyFeatures',
+          'technicalPreferences',
+          'businessGoals',
+          'businessStage',
+          'marketplaceInterests',
+          'targetPlatforms',
+          'businessType',
+          'marketingObjectives',
+          'agentPurpose',
+          'expectedTasks',
+          'desiredIntegrations'
+        ]) &&
+        (!('websiteRequirements' in details) || (details.websiteRequirements is string && details.websiteRequirements.size() <= 600)) &&
+        (!('keyFeatures' in details) || (details.keyFeatures is string && details.keyFeatures.size() <= 600)) &&
+        (!('technicalPreferences' in details) || (details.technicalPreferences is string && details.technicalPreferences.size() <= 400)) &&
+        (!('businessGoals' in details) || (details.businessGoals is string && details.businessGoals.size() <= 600)) &&
+        (!('businessStage' in details) || (details.businessStage is string && details.businessStage.size() <= 200)) &&
+        (!('marketplaceInterests' in details) || (details.marketplaceInterests is string && details.marketplaceInterests.size() <= 300)) &&
+        (!('targetPlatforms' in details) || (details.targetPlatforms is string && details.targetPlatforms.size() <= 300)) &&
+        (!('businessType' in details) || (details.businessType is string && details.businessType.size() <= 200)) &&
+        (!('marketingObjectives' in details) || (details.marketingObjectives is string && details.marketingObjectives.size() <= 600)) &&
+        (!('agentPurpose' in details) || (details.agentPurpose is string && details.agentPurpose.size() <= 600)) &&
+        (!('expectedTasks' in details) || (details.expectedTasks is string && details.expectedTasks.size() <= 600)) &&
+        (!('desiredIntegrations' in details) || (details.desiredIntegrations is string && details.desiredIntegrations.size() <= 400));
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'serviceCategoryId',
+          'serviceCategoryTitle',
+          'consultationOptions',
+          'fullName',
+          'email',
+          'companyName',
+          'description',
+          'budgetRange',
+          'meetingType',
+          'categoryDetails',
+          'date',
+          'timeSlot',
+          'timezone',
+          'slotKey',
+          'status',
+          'emailStatus',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'serviceCategoryId',
+          'serviceCategoryTitle',
+          'consultationOptions',
+          'fullName',
+          'email',
+          'companyName',
+          'description',
+          'budgetRange',
+          'meetingType',
+          'categoryDetails',
+          'date',
+          'timeSlot',
+          'timezone',
+          'slotKey',
+          'status',
+          'emailStatus',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidCategoryId(data.serviceCategoryId) &&
+        data.serviceCategoryTitle is string && data.serviceCategoryTitle.size() >= 3 && data.serviceCategoryTitle.size() <= 100 &&
+        data.consultationOptions is list && data.consultationOptions.size() >= 1 && data.consultationOptions.size() <= 8 &&
+        data.consultationOptions[0] is string && data.consultationOptions[0].size() >= 2 && data.consultationOptions[0].size() <= 120 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.companyName is string && data.companyName.size() <= 120 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        data.budgetRange is string && data.budgetRange.size() <= 80 &&
+        isValidMeetingType(data.meetingType) &&
+        isValidCategoryDetails(data.categoryDetails) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.timeSlot is string && data.timeSlot.size() >= 4 && data.timeSlot.size() <= 30 &&
+        data.timezone is string && data.timezone.size() >= 2 && data.timezone.size() <= 64 &&
+        data.slotKey is string && data.slotKey.size() == 16 && data.slotKey.matches('^\\d{4}-\\d{2}-\\d{2}__\\d{4}$') &&
+        data.slotKey.matches('^' + data.date + '__\\d{4}$') &&
+        data.status is string && data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+        data.emailStatus is string && data.emailStatus in ['pending', 'sent', 'failed'] &&
+        data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookedSlot(data, slotKey) {
+      return data.keys().hasAll(['date', 'timeSlot', 'status', 'bookingId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'timeSlot', 'status', 'bookingId', 'createdAt', 'updatedAt']) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        slotKey.matches('^' + data.date + '__\\d{4}$') &&
+        data.timeSlot is string && data.timeSlot.size() >= 4 && data.timeSlot.size() <= 30 &&
+        data.status == 'reserved' &&
+        isValidId(data.bookingId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // /bookings/{bookingId} — Private PII Collection (Admin-only Read)
+    // ------------------------------------------------------------------
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Public visitors submit a booking atomically with its slot lock.
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().emailStatus == 'pending' &&
+        incoming().adminNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)).data.bookingId == bookingId;
+
+      // Admin-only status / notes / emailStatus updates (immutable core fields).
+      allow update: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'emailStatus', 'updatedAt']);
+
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // /bookedSlots/{slotKey} — Public PII-Free Availability Locks
+    // ------------------------------------------------------------------
+    match /bookedSlots/{slotKey} {
+      allow get: if isValidId(slotKey);
+      allow list: if resource.data.date is string && resource.data.status == 'reserved';
+
+      // Must be created atomically alongside its corresponding booking doc.
+      allow create: if isValidId(slotKey) &&
+        isValidBookedSlot(incoming(), slotKey) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.slotKey == slotKey;
+
+      allow update: if false;
+      allow delete: if isValidId(slotKey) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // /admins/{userId} — UID-based Admin Allowlist (No Client Writes)
+    // ------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
