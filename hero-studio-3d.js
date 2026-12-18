@@ -55,7 +55,7 @@ const STUDIO_PROJECTS = {
     tech: 'React · Next.js · Node.js · MongoDB · Three.js',
     liveUrl: '#about',
     isAnchor: true,
-    ctaLabel: 'View About Section',
+    ctaLabel: 'About Me',
   },
   code: {
     id: 'code-stack',
@@ -66,7 +66,7 @@ const STUDIO_PROJECTS = {
     tech: 'TypeScript · Express · MySQL · Three.js',
     liveUrl: '#skills',
     isAnchor: true,
-    ctaLabel: 'Explore Tech Stack',
+    ctaLabel: 'Tech Stack',
   },
 };
 
@@ -339,6 +339,7 @@ function initHeroStudio() {
   const loader = document.getElementById('heroStudioLoader');
   const enterBtn = document.getElementById('enter3DStudioBtn');
   const exitBtn = document.getElementById('exit3DStudioBtn');
+  const zoomOutBtn = document.getElementById('heroZoomOutBtn');
   const hotspotsWrap = document.getElementById('heroStudioHotspots');
   const camButtons = document.querySelectorAll('.hero-studio-cam-btn');
 
@@ -350,6 +351,7 @@ function initHeroStudio() {
   const infoDesc = document.getElementById('heroInfoDesc');
   const infoTech = document.getElementById('heroInfoTech');
   const infoPrimaryLink = document.getElementById('heroInfoPrimaryLink');
+  const infoAllProjectsLink = document.getElementById('heroInfoAllProjectsLink');
   const infoCloseBtn = document.getElementById('heroInfoCloseBtn');
   const infoProjectTabsWrap = document.getElementById('heroInfoProjectTabs');
   const infoProjectTabs = infoProjectTabsWrap ? infoProjectTabsWrap.querySelectorAll('.hero-info-tab') : [];
@@ -966,37 +968,30 @@ function initHeroStudio() {
     const particles = new THREE.Points(pGeom, pMat);
     scene.add(particles);
 
-    // 13. Projected Interactive Hotspots (3 primary shown initially; secondary revealed on Projects view)
-    const hotspotDefs = [
-      { key: 'center', label: 'Featured Projects', index: '1', tier: 'primary', pos: new THREE.Vector3(0, deskTopY + 1.06, -0.96) },
-      { key: 'code', label: 'Technology Stack', index: '2', tier: 'primary', pos: new THREE.Vector3(-2.15, 2.52, -0.72) },
-      { key: 'portrait', label: 'About Bacha Hussain', index: '3', tier: 'primary', pos: new THREE.Vector3(2.18, 2.96, -1.8) },
-      { key: 'left', label: 'Analytics Dashboard', index: 'A', tier: 'secondary', pos: new THREE.Vector3(-1.05, deskTopY + 0.9, -0.74) },
-      { key: 'right', label: 'Gemstone Store', index: 'B', tier: 'secondary', pos: new THREE.Vector3(1.05, deskTopY + 0.9, -0.74) },
-    ];
-
+    // 13. Keep desk & monitors free of overlapping floating text labels
     const hotspotEls = [];
     if (hotspotsWrap) {
       hotspotsWrap.innerHTML = '';
-      hotspotDefs.forEach((def) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `hero-studio-hotspot-btn${def.tier === 'secondary' ? ' is-secondary' : ''}`;
-        btn.setAttribute('aria-label', `Inspect ${def.label}`);
-        btn.innerHTML = `<span class="hero-hotspot-index">${def.index}</span><span>${def.label}</span>`;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          selectInteractiveItem(def.key);
-        });
-        hotspotsWrap.appendChild(btn);
-        hotspotEls.push({ ...def, el: btn });
-      });
     }
 
-    // 14. Info Card Inspection & Smooth Camera Tweening
+    // 14. Info Card Inspection, Section Navigation & Smooth Camera Tweening
     let camTween = null;
     let activeKey = null;
     let currentPreset = 'overview';
+
+    function navigateToSection(selector) {
+      const targetEl = document.querySelector(selector);
+      closeInfoCard();
+      if (isExpanded) {
+        setExpandedMode(false);
+        if (isSmallMobile) enableFallback();
+      }
+      if (targetEl) {
+        window.setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      }
+    }
 
     function openInfoCard(key) {
       const data = STUDIO_PROJECTS[key];
@@ -1017,10 +1012,11 @@ function initHeroStudio() {
       infoTitle.textContent = data.title;
       infoThumb.src = data.image;
       infoThumb.alt = data.title;
+      infoThumb.classList.toggle('is-portrait', key === 'portrait');
       infoDesc.textContent = data.desc;
       infoTech.textContent = data.tech;
       infoPrimaryLink.href = data.liveUrl;
-      infoPrimaryLink.textContent = data.ctaLabel || 'Open Live Project';
+      infoPrimaryLink.textContent = data.ctaLabel || 'Live Project';
       if (data.isAnchor) {
         infoPrimaryLink.removeAttribute('target');
         infoPrimaryLink.removeAttribute('rel');
@@ -1030,19 +1026,18 @@ function initHeroStudio() {
       }
       infoCard.classList.add('is-open');
       stage.classList.add('has-info-open');
-      hotspotEls.forEach((h) => h.el.classList.toggle('is-active', h.key === key));
     }
 
     function closeInfoCard() {
       activeKey = null;
       if (infoCard) infoCard.classList.remove('is-open');
       stage.classList.remove('has-info-open');
-      hotspotEls.forEach((h) => h.el.classList.remove('is-active'));
     }
 
     function flyToPreset(presetName) {
       const preset = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.overview;
       currentPreset = CAMERA_PRESETS[presetName] ? presetName : 'overview';
+      stage.classList.toggle('is-zoomed', currentPreset !== 'overview');
       camButtons.forEach((b) => {
         b.classList.toggle('is-active', b.getAttribute('data-cam') === currentPreset);
       });
@@ -1059,8 +1054,13 @@ function initHeroStudio() {
         startTarget: controls.target.clone(),
         endTarget: preset.target.clone(),
         elapsed: 0,
-        duration: 0.9,
+        duration: 0.85,
       };
+    }
+
+    function resetToOverview() {
+      closeInfoCard();
+      flyToPreset('overview');
     }
 
     function selectInteractiveItem(key) {
@@ -1068,6 +1068,32 @@ function initHeroStudio() {
       else if (key === 'portrait') flyToPreset('portrait');
       else if (key === 'code') flyToPreset('code');
       openInfoCard(key);
+    }
+
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetToOverview();
+      });
+    }
+
+    if (infoAllProjectsLink) {
+      infoAllProjectsLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        navigateToSection('#portfolio');
+      });
+    }
+
+    if (infoPrimaryLink) {
+      infoPrimaryLink.addEventListener('click', (e) => {
+        const href = infoPrimaryLink.getAttribute('href') || '';
+        if (href.startsWith('#')) {
+          e.preventDefault();
+          e.stopPropagation();
+          navigateToSection(href);
+        }
+      });
     }
 
     infoProjectTabs.forEach((tab) => {
@@ -1128,9 +1154,18 @@ function initHeroStudio() {
       canvasWrap.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
     });
 
-    // Cancel camera tween if user manually drags
+    // Cancel camera tween if user manually drags; show Zoom Out when zoomed closer
     controls.addEventListener('start', () => {
       camTween = null;
+    });
+    const overviewDist = CAMERA_PRESETS.overview.pos.distanceTo(CAMERA_PRESETS.overview.target);
+    controls.addEventListener('change', () => {
+      const dist = camera.position.distanceTo(controls.target);
+      if (currentPreset === 'overview' && dist < overviewDist - 1.1) {
+        stage.classList.add('is-zoomed');
+      } else if (currentPreset === 'overview' && dist >= overviewDist - 0.6) {
+        stage.classList.remove('is-zoomed');
+      }
     });
 
     // Expanded 3D Studio mode ("Enter 3D Studio")

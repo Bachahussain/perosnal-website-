@@ -257,7 +257,7 @@
 .hero-studio-stage.is-expanded {
   position: fixed;
   inset: 0;
-  z-index: 9500;
+  z-index: 10100; /* Above fixed .top-navbar (10050) so Back button is always visible */
   width: 100vw;
   height: 100vh;
   height: 100svh;
@@ -297,13 +297,13 @@
   z-index: 2;
 }
 
-/* Top bar inside 3D viewport: subtle instruction & exit button (expanded mode) */
+/* Top bar inside 3D viewport: Back button (fullscreen), subtle hint & Zoom Out button */
 .hero-studio-topbar {
   position: absolute;
-  top: 14px;
+  top: max(14px, env(safe-area-inset-top));
   left: 14px;
   right: 14px;
-  z-index: 6;
+  z-index: 8;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -311,11 +311,18 @@
   pointer-events: none;
 }
 
+.hero-studio-topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .hero-studio-hint {
   font-family: 'Inter', sans-serif;
   font-size: 0.76rem;
   color: rgba(226, 232, 240, 0.85);
-  background: rgba(8, 12, 22, 0.62);
+  background: rgba(8, 12, 22, 0.64);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -325,6 +332,7 @@
   align-items: center;
   gap: 7px;
   pointer-events: auto;
+  white-space: nowrap;
 }
 
 .hero-studio-hint i {
@@ -332,44 +340,74 @@
   font-size: 0.74rem;
 }
 
-.hero-studio-exit-btn {
+.hero-studio-exit-btn,
+.hero-studio-zoomout-btn {
   display: none;
   pointer-events: auto;
   align-items: center;
   gap: 7px;
   min-height: 36px;
   padding: 6px 14px;
-  border-radius: 9px;
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  background: rgba(8, 12, 22, 0.82);
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(8, 12, 22, 0.88);
   color: #f8fafc;
   font-family: 'Sora', 'Inter', sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-studio-exit-btn i,
+.hero-studio-zoomout-btn i {
+  color: #fbbf24;
+  transition: color 0.2s ease;
 }
 
 .hero-studio-stage.is-expanded .hero-studio-exit-btn {
   display: inline-flex;
 }
 
-.hero-studio-exit-btn:hover {
+.hero-studio-stage.is-expanded .hero-studio-hint {
+  display: none;
+}
+
+.hero-studio-stage.is-zoomed .hero-studio-zoomout-btn,
+.hero-studio-stage.has-info-open .hero-studio-zoomout-btn {
+  display: inline-flex;
+}
+
+.hero-studio-exit-btn:hover,
+.hero-studio-zoomout-btn:hover {
   background: #f59e0b;
+  border-color: #fde68a;
   color: #090c14;
   transform: translateY(-1px);
 }
 
-/* Interactive 3D projected hotspot markers */
+.hero-studio-exit-btn:hover i,
+.hero-studio-zoomout-btn:hover i {
+  color: #090c14;
+}
+
+.hero-studio-zoomout-btn:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+/* Keep hotspot container clear so no overlapping labels cover the desk or monitors */
 .hero-studio-hotspots {
+  display: none !important;
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
   overflow: hidden;
-  transition: opacity 0.22s ease;
 }
 
 .hero-studio-stage.has-info-open .hero-studio-hotspots {
@@ -606,13 +644,22 @@
 
 .hero-studio-info-thumb {
   width: 100%;
-  height: 118px;
+  height: 128px;
   object-fit: cover;
   object-position: top center;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0a101d;
   margin-bottom: 10px;
   display: block;
+}
+
+/* Show full portrait cleanly without cropping Bacha's face */
+.hero-studio-info-thumb.is-portrait {
+  height: 168px;
+  object-fit: contain;
+  object-position: center center;
+  background: radial-gradient(circle at 50% 35%, #16233b 0%, #090e1a 100%);
 }
 
 .hero-studio-info-desc {
@@ -641,11 +688,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 36px;
   padding: 8px 12px;
   border-radius: 8px;
   font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }

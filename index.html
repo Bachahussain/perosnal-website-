@@ -39,7 +39,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <link rel="stylesheet" href="style.css?v=20">
     <!-- Hybrid 3D Homepage Hero CSS (scoped to #home) -->
-    <link rel="stylesheet" href="hero-hybrid.css?v=2">
+    <link rel="stylesheet" href="hero-hybrid.css?v=3">
 
     <!-- Preloader: Fast instant loader -->
     <script>
@@ -378,17 +378,23 @@
                         <div class="hero-studio-vignette" aria-hidden="true"></div>
 
                         <div class="hero-studio-topbar">
-                            <div class="hero-studio-hint">
-                                <i class="fas fa-hand-pointer" aria-hidden="true"></i>
-                                <span>Drag to orbit &middot; Click to explore</span>
+                            <div class="hero-studio-topbar-left">
+                                <button type="button" class="hero-studio-exit-btn" id="exit3DStudioBtn" aria-label="Back to homepage">
+                                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                    <span>Back</span>
+                                </button>
+                                <div class="hero-studio-hint">
+                                    <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+                                    <span>Drag to orbit &middot; Click a screen</span>
+                                </div>
                             </div>
-                            <button type="button" class="hero-studio-exit-btn" id="exit3DStudioBtn" aria-label="Exit fullscreen 3D Studio">
-                                <i class="fas fa-times" aria-hidden="true"></i>
-                                <span>Exit Studio</span>
+                            <button type="button" class="hero-studio-zoomout-btn" id="heroZoomOutBtn" aria-label="Zoom out and reset view">
+                                <i class="fas fa-search-minus" aria-hidden="true"></i>
+                                <span>Zoom Out</span>
                             </button>
                         </div>
 
-                        <div class="hero-studio-hotspots" id="heroStudioHotspots"></div>
+                        <div class="hero-studio-hotspots" id="heroStudioHotspots" aria-hidden="true"></div>
 
                         <div class="hero-studio-loader" id="heroStudioLoader">
                             <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
@@ -421,8 +427,8 @@
                             <p class="hero-studio-info-desc" id="heroInfoDesc"></p>
                             <p class="hero-studio-info-tech" id="heroInfoTech"></p>
                             <div class="hero-studio-info-actions">
-                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--primary" id="heroInfoPrimaryLink" target="_blank" rel="noopener noreferrer">Open Live Project</a>
-                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--ghost">All Projects</a>
+                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--primary" id="heroInfoPrimaryLink" target="_blank" rel="noopener noreferrer">Live Project</a>
+                                <a href="#portfolio" class="hero-studio-info-link hero-studio-info-link--ghost" id="heroInfoAllProjectsLink">All Projects</a>
                             </div>
                         </aside>
 
@@ -2302,7 +2308,7 @@
     <!-- 3D Studio Walkthrough Script -->
     <script src="studio-3d.js?v=2"></script>
     <!-- Interactive Three.js Hybrid Hero Studio -->
-    <script type="module" src="hero-studio-3d.js?v=2"></script>
+    <script type="module" src="hero-studio-3d.js?v=3"></script>
 </body>
 
 </html>
