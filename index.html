@@ -39,7 +39,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <link rel="stylesheet" href="style.css?v=20">
     <!-- Hybrid 3D Homepage Hero CSS (scoped to #home) -->
-    <link rel="stylesheet" href="hero-hybrid.css?v=1">
+    <link rel="stylesheet" href="hero-hybrid.css?v=2">
 
     <!-- Preloader: Fast instant loader -->
     <script>
@@ -109,15 +109,25 @@
     <!-- Scroll Progress Bar -->
     <div class="scroll-progress" id="scroll-progress"></div>
 
-    <!-- WhatsApp Floating Button -->
-    <a href="https://wa.me/923126838112" target="_blank" class="whatsapp-float" title="Contact on WhatsApp">
-        <i class="fab fa-whatsapp"></i>
-    </a>
-
     <!-- Back to Top Button -->
-    <button class="back-to-top" id="back-to-top" title="Back to Top">
+    <button class="back-to-top" id="back-to-top" title="Back to Top" aria-label="Back to top">
         <i class="fas fa-arrow-up"></i>
     </button>
+
+    <!-- Floating Contact Dock (bottom-right, compact menu on mobile) -->
+    <div class="floating-contact-dock" id="floatingContactDock" aria-label="Quick contact options">
+        <div class="floating-contact-actions" id="floatingContactActions">
+            <a href="https://wa.me/923126838112" target="_blank" rel="noopener noreferrer" class="whatsapp-float" title="Contact on WhatsApp" aria-label="Contact on WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <button type="button" class="chatbot-toggle" id="chatbot-toggle" title="Chat with Assistant" aria-label="Open chat assistant">
+                <i class="fas fa-comments"></i>
+            </button>
+        </div>
+        <button type="button" class="contact-dock-toggle" id="contactDockToggle" aria-expanded="false" aria-controls="floatingContactActions" aria-label="Open contact options">
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>
+        </button>
+    </div>
 
     <div class="app-container">
         <!-- AI Chatbot UI -->
@@ -151,10 +161,6 @@
                 </button>
             </div>
         </div>
-
-        <button class="chatbot-toggle" id="chatbot-toggle" title="Chat with AI">
-            <i class="fas fa-comments"></i>
-        </button>
 
                 <!-- Accessible Skip to Content Link -->
         <a href="#main-content" class="skip-to-content">Skip to content</a>
@@ -350,7 +356,7 @@
                         </h1>
 
                         <p class="hero-hybrid-description">
-                            I design and develop modern web applications, immersive 3D experiences, and reliable full-stack systems — from idea to launch.
+                            I create modern web applications, full-stack systems, and immersive 3D experiences that turn ideas into digital products.
                         </p>
 
                         <div class="hero-hybrid-actions">
@@ -363,21 +369,6 @@
                                 <span>Enter 3D Studio</span>
                             </button>
                         </div>
-
-                        <div class="hero-hybrid-tech-row">
-                            <span class="hero-hybrid-tech-label">Core stack</span>
-                            <div class="hero-hybrid-tech-list" aria-label="Core technologies">
-                                <span>React</span>
-                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
-                                <span>Next.js</span>
-                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
-                                <span>Node.js</span>
-                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
-                                <span>MongoDB</span>
-                                <span class="hero-hybrid-tech-sep" aria-hidden="true">&middot;</span>
-                                <span>Three.js</span>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- RIGHT COLUMN: Real Interactive Three.js 3D Development Studio -->
@@ -389,7 +380,7 @@
                         <div class="hero-studio-topbar">
                             <div class="hero-studio-hint">
                                 <i class="fas fa-hand-pointer" aria-hidden="true"></i>
-                                <span>Drag to orbit &middot; Click a screen</span>
+                                <span>Drag to orbit &middot; Click to explore</span>
                             </div>
                             <button type="button" class="hero-studio-exit-btn" id="exit3DStudioBtn" aria-label="Exit fullscreen 3D Studio">
                                 <i class="fas fa-times" aria-hidden="true"></i>
@@ -420,6 +411,11 @@
                                 <button type="button" class="hero-studio-info-close" id="heroInfoCloseBtn" aria-label="Close inspection card">
                                     <i class="fas fa-times" aria-hidden="true"></i>
                                 </button>
+                            </div>
+                            <div class="hero-studio-info-tabs" id="heroInfoProjectTabs" role="tablist" aria-label="Switch featured project" hidden>
+                                <button type="button" class="hero-info-tab is-active" data-project="center" role="tab" aria-selected="true">PUNJ-AFG</button>
+                                <button type="button" class="hero-info-tab" data-project="left" role="tab" aria-selected="false">Analytics</button>
+                                <button type="button" class="hero-info-tab" data-project="right" role="tab" aria-selected="false">Gemstone</button>
                             </div>
                             <img src="afg_community_project.png" alt="" class="hero-studio-info-thumb" id="heroInfoThumb">
                             <p class="hero-studio-info-desc" id="heroInfoDesc"></p>
@@ -2306,7 +2302,7 @@
     <!-- 3D Studio Walkthrough Script -->
     <script src="studio-3d.js?v=2"></script>
     <!-- Interactive Three.js Hybrid Hero Studio -->
-    <script type="module" src="hero-studio-3d.js?v=1"></script>
+    <script type="module" src="hero-studio-3d.js?v=2"></script>
 </body>
 
 </html>

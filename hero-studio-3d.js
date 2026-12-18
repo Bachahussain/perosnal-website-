@@ -73,20 +73,20 @@ const STUDIO_PROJECTS = {
 // Camera presets inside the studio coordinate system
 const CAMERA_PRESETS = {
   overview: {
-    pos: new THREE.Vector3(2.85, 2.35, 5.15),
-    target: new THREE.Vector3(0.0, 1.38, -0.35),
+    pos: new THREE.Vector3(1.95, 2.08, 5.85),
+    target: new THREE.Vector3(0.05, 1.38, -0.78),
   },
   projects: {
-    pos: new THREE.Vector3(0.15, 1.62, 2.55),
-    target: new THREE.Vector3(-0.08, 1.32, -0.78),
+    pos: new THREE.Vector3(0.0, 1.5, 2.85),
+    target: new THREE.Vector3(0.0, 1.38, -0.82),
   },
   portrait: {
-    pos: new THREE.Vector3(2.05, 1.98, 2.55),
-    target: new THREE.Vector3(2.22, 1.95, -1.78),
+    pos: new THREE.Vector3(2.18, 2.0, 2.28),
+    target: new THREE.Vector3(2.18, 2.0, -1.82),
   },
   code: {
-    pos: new THREE.Vector3(-1.45, 2.02, 2.65),
-    target: new THREE.Vector3(-1.95, 1.88, -0.15),
+    pos: new THREE.Vector3(-1.42, 1.92, 1.95),
+    target: new THREE.Vector3(-2.15, 1.92, -0.72),
   },
 };
 
@@ -351,6 +351,36 @@ function initHeroStudio() {
   const infoTech = document.getElementById('heroInfoTech');
   const infoPrimaryLink = document.getElementById('heroInfoPrimaryLink');
   const infoCloseBtn = document.getElementById('heroInfoCloseBtn');
+  const infoProjectTabsWrap = document.getElementById('heroInfoProjectTabs');
+  const infoProjectTabs = infoProjectTabsWrap ? infoProjectTabsWrap.querySelectorAll('.hero-info-tab') : [];
+
+  // Mobile floating contact dock toggle (runs on all viewports, with or without WebGL)
+  const contactDock = document.getElementById('floatingContactDock');
+  const contactDockToggle = document.getElementById('contactDockToggle');
+  if (contactDock && contactDockToggle) {
+    const closeDock = () => {
+      contactDock.classList.remove('is-open');
+      contactDockToggle.setAttribute('aria-expanded', 'false');
+      contactDockToggle.innerHTML = '<i class="fas fa-comment-dots" aria-hidden="true"></i>';
+    };
+    contactDockToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !contactDock.classList.contains('is-open');
+      contactDock.classList.toggle('is-open', willOpen);
+      contactDockToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      contactDockToggle.innerHTML = willOpen
+        ? '<i class="fas fa-times" aria-hidden="true"></i>'
+        : '<i class="fas fa-comment-dots" aria-hidden="true"></i>';
+    });
+    document.addEventListener('click', (e) => {
+      if (contactDock.classList.contains('is-open') && !contactDock.contains(e.target)) {
+        closeDock();
+      }
+    });
+    contactDock.querySelectorAll('.whatsapp-float, .chatbot-toggle').forEach((el) => {
+      el.addEventListener('click', closeDock);
+    });
+  }
 
   if (!stage || !canvasWrap) return;
 
@@ -386,6 +416,7 @@ function initHeroStudio() {
         stage.classList.remove('is-fallback');
         isExpanded = true;
         stage.classList.add('is-expanded');
+        document.body.classList.add('studio-3d-open');
         document.body.style.overflow = 'hidden';
         if (!studioStarted) startThreeScene();
         else if (setExpandedFn) setExpandedFn(true);
@@ -398,6 +429,7 @@ function initHeroStudio() {
         else {
           isExpanded = false;
           stage.classList.remove('is-expanded');
+          document.body.classList.remove('studio-3d-open');
           document.body.style.overflow = '';
         }
         enableFallback();
@@ -424,7 +456,7 @@ function initHeroStudio() {
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -435,14 +467,14 @@ function initHeroStudio() {
     // 2. Scene, Fog & Studio Environment
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x070b14);
-    scene.fog = new THREE.FogExp2(0x070b14, 0.055);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.036);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
-    // 3. Camera & Controls
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+    // 3. Camera & Controls (telephoto 35deg FOV for crisp architectural framing)
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 60);
     camera.position.copy(CAMERA_PRESETS.overview.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -450,28 +482,28 @@ function initHeroStudio() {
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.enableZoom = false; // Enabled in expanded studio mode so page scroll stays smooth
-    controls.minPolarAngle = Math.PI * 0.24;
-    controls.maxPolarAngle = Math.PI * 0.49;
-    controls.minAzimuthAngle = -Math.PI * 0.34;
-    controls.maxAzimuthAngle = Math.PI * 0.36;
-    controls.minDistance = 2.0;
-    controls.maxDistance = 7.2;
+    controls.minPolarAngle = Math.PI * 0.28;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.minAzimuthAngle = -Math.PI * 0.28;
+    controls.maxAzimuthAngle = Math.PI * 0.28;
+    controls.minDistance = 2.1;
+    controls.maxDistance = 7.4;
     controls.target.copy(CAMERA_PRESETS.overview.target);
     controls.update();
 
     // 4. Lighting Rig (Cinematic warm amber key + cool navy fill + rim)
-    scene.add(new THREE.HemisphereLight(0x3b4f78, 0x111827, 0.65));
+    scene.add(new THREE.HemisphereLight(0x475e8a, 0x111827, 0.72));
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.85);
-    keyLight.position.set(4.5, 5.8, 4.2);
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.9);
+    keyLight.position.set(4.2, 5.8, 4.6);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
       keyLight.shadow.camera.near = 1;
       keyLight.shadow.camera.far = 18;
-      keyLight.shadow.camera.left = -4.5;
-      keyLight.shadow.camera.right = 4.5;
-      keyLight.shadow.camera.top = 4.5;
+      keyLight.shadow.camera.left = -4.8;
+      keyLight.shadow.camera.right = 4.8;
+      keyLight.shadow.camera.top = 4.8;
       keyLight.shadow.camera.bottom = -2;
       keyLight.shadow.bias = -0.0004;
       keyLight.shadow.normalBias = 0.02;
@@ -479,19 +511,19 @@ function initHeroStudio() {
     scene.add(keyLight);
 
     // Cool architectural rim light from left rear
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.95);
     rimLight.position.set(-4.8, 3.6, -1.6);
     scene.add(rimLight);
 
     // Warm amber desk bias light
-    const deskLampLight = new THREE.PointLight(0xf59e0b, 3.2, 6.5, 2);
-    deskLampLight.position.set(-1.12, 1.48, -0.35);
+    const deskLampLight = new THREE.PointLight(0xf59e0b, 3.1, 6.8, 2);
+    deskLampLight.position.set(-1.32, 1.44, -0.44);
     scene.add(deskLampLight);
 
     // Portrait gallery spotlight
-    const portraitLight = new THREE.SpotLight(0xffe8c2, 5.5, 6, Math.PI / 5, 0.55, 2);
-    portraitLight.position.set(2.22, 3.15, -0.75);
-    portraitLight.target.position.set(2.22, 1.92, -1.85);
+    const portraitLight = new THREE.SpotLight(0xffe8c2, 6.4, 6.5, Math.PI / 5, 0.55, 2);
+    portraitLight.position.set(2.18, 3.2, -0.68);
+    portraitLight.target.position.set(2.18, 2.02, -1.82);
     scene.add(portraitLight);
     scene.add(portraitLight.target);
 
@@ -596,17 +628,17 @@ function initHeroStudio() {
     rug.receiveShadow = true;
     scene.add(rug);
 
-    // 7. Standing Workstation Desk (Composite multi-part group)
+    // 7. Standing Workstation Desk (wider, cleaner executive proportions)
     const deskGroup = new THREE.Group();
     const deskTopY = 0.86;
-    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.075, 1.32), deskWoodMat);
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.075, 1.32), deskWoodMat);
     deskTop.position.set(0, deskTopY - 0.0375, -0.58);
     deskTop.castShadow = true;
     deskTop.receiveShadow = true;
     deskGroup.add(deskTop);
 
     // Dual brushed-steel T-legs with feet
-    [-1.32, 1.32].forEach((x) => {
+    [-1.42, 1.42].forEach((x) => {
       const col = new THREE.Mesh(new THREE.BoxGeometry(0.08, deskTopY - 0.1, 0.08), brushedMetalMat);
       col.position.set(x, (deskTopY - 0.1) / 2 + 0.04, -0.58);
       col.castShadow = true;
@@ -620,25 +652,30 @@ function initHeroStudio() {
     });
 
     // Under-desk cable bar + warm amber rear bias glow
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.06), matteDarkMat);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.05, 0.06), matteDarkMat);
     beam.position.set(0, deskTopY - 0.11, -0.92);
     deskGroup.add(beam);
 
-    const underGlow = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.014, 0.014), amberGlowMat);
+    const underGlow = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.014, 0.014), amberGlowMat);
     underGlow.position.set(0, deskTopY - 0.085, -1.22);
     deskGroup.add(underGlow);
 
     scene.add(deskGroup);
 
-    // 8. Triple Monitors displaying ACTUAL project screenshots
+    // 8. Triple Monitors displaying ACTUAL project screenshots on grounded steel arm
     const clickableMeshes = [];
-    const monitorStandBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.04, 24), brushedMetalMat);
+    const monitorStandBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.04, 24), brushedMetalMat);
     monitorStandBase.position.set(0, deskTopY + 0.02, -1.08);
     scene.add(monitorStandBase);
 
-    const monitorArmPost = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.56, 16), brushedMetalMat);
-    monitorArmPost.position.set(0, deskTopY + 0.3, -1.08);
+    const monitorArmPost = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.58, 16), brushedMetalMat);
+    monitorArmPost.position.set(0, deskTopY + 0.31, -1.08);
     scene.add(monitorArmPost);
+
+    // Horizontal steel crossbar uniting the three monitors visually
+    const monitorCrossbar = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.042, 0.042), brushedMetalMat);
+    monitorCrossbar.position.set(0, deskTopY + 0.51, -1.02);
+    scene.add(monitorCrossbar);
 
     // Center Monitor — PUNJ-AFG Connect
     const centerTex = createImageScreenTexture(STUDIO_PROJECTS.center.image, 768, 440, true, 'PUNJ-AFG Connect');
@@ -711,17 +748,17 @@ function initHeroStudio() {
 
     const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.52, 12), matteDarkMat);
     lampStem.position.set(0, 0.26, 0);
-    lampStem.rotation.z = -0.24;
+    lampStem.rotation.z = -0.14;
     lampGroup.add(lampStem);
 
     const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 12), matteDarkMat);
-    lampArm.position.set(0.15, 0.56, 0.04);
-    lampArm.rotation.z = -1.15;
+    lampArm.position.set(0.14, 0.56, 0.04);
+    lampArm.rotation.z = -1.12;
     lampGroup.add(lampArm);
 
     const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 24, 1, true), matteDarkMat);
-    lampShade.position.set(0.28, 0.59, 0.06);
-    lampShade.rotation.z = 0.32;
+    lampShade.position.set(0.26, 0.59, 0.06);
+    lampShade.rotation.z = 0.3;
     lampShade.material.side = THREE.DoubleSide;
     lampGroup.add(lampShade);
 
@@ -729,60 +766,85 @@ function initHeroStudio() {
       new THREE.SphereGeometry(0.042, 14, 12),
       new THREE.MeshBasicMaterial({ color: 0xfde68a })
     );
-    lampBulb.position.set(0.29, 0.55, 0.06);
+    lampBulb.position.set(0.27, 0.55, 0.06);
     lampGroup.add(lampBulb);
 
-    lampGroup.position.set(-1.32, deskTopY, -0.34);
+    // Positioned cleanly on left edge of desk so Analytics monitor stays unobstructed
+    lampGroup.position.set(-1.48, deskTopY, -0.46);
     scene.add(lampGroup);
 
-    // Ceramic coffee mug (right side)
+    // Ceramic coffee mug (right side, keeps Gemstone monitor clear)
     const mug = new THREE.Mesh(
       new THREE.CylinderGeometry(0.052, 0.048, 0.115, 20),
       new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 })
     );
-    mug.position.set(0.84, deskTopY + 0.0575, -0.18);
+    mug.position.set(0.96, deskTopY + 0.0575, -0.18);
     mug.castShadow = true;
     scene.add(mug);
 
-    // Compact Workstation PC Tower with amber fan ring
+    // Workstation PC Tower placed cleanly beside desk on floor pedestal (zero monitor occlusion)
     const pcGroup = new THREE.Group();
-    const pcBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.56, 0.52), matteDarkMat);
-    pcBody.position.y = 0.28;
+    const pcStand = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.62), brushedMetalMat);
+    pcStand.position.y = 0.02;
+    pcStand.receiveShadow = true;
+    pcGroup.add(pcStand);
+
+    const pcBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.54), matteDarkMat);
+    pcBody.position.y = 0.35;
     pcBody.castShadow = true;
     pcBody.receiveShadow = true;
     pcGroup.add(pcBody);
 
     const pcRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.008, 12, 24), amberGlowMat);
-    pcRing1.position.set(0, 0.39, 0.265);
+    pcRing1.position.set(0, 0.46, 0.275);
     pcGroup.add(pcRing1);
 
     const pcRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.008, 12, 24), amberGlowMat);
-    pcRing2.position.set(0, 0.22, 0.265);
+    pcRing2.position.set(0, 0.28, 0.275);
     pcGroup.add(pcRing2);
 
-    pcGroup.position.set(1.38, deskTopY, -0.34);
+    pcGroup.position.set(1.92, 0, -0.72);
     scene.add(pcGroup);
 
-    // Minimalist Studio Chair silhouette (front-left offset so screens remain clear)
+    // Ergonomic Studio Chair with backrest (offset left-front so desk & monitors stay wide open)
     const chairGroup = new THREE.Group();
-    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.54), matteDarkMat);
-    chairSeat.position.y = 0.5;
+    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.52), matteDarkMat);
+    chairSeat.position.y = 0.46;
     chairSeat.castShadow = true;
     chairGroup.add(chairSeat);
 
-    const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.42, 16), brushedMetalMat);
-    chairStem.position.y = 0.25;
+    const chairBackSpine = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.04), brushedMetalMat);
+    chairBackSpine.position.set(0, 0.64, 0.24);
+    chairGroup.add(chairBackSpine);
+
+    const chairBackrest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.48, 0.07), matteDarkMat);
+    chairBackrest.position.set(0, 0.82, 0.24);
+    chairBackrest.rotation.x = 0.08;
+    chairBackrest.castShadow = true;
+    chairGroup.add(chairBackrest);
+
+    [-0.29, 0.29].forEach((ax) => {
+      const armPost = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), brushedMetalMat);
+      armPost.position.set(ax, 0.56, 0.04);
+      chairGroup.add(armPost);
+      const armPad = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.28), matteDarkMat);
+      armPad.position.set(ax, 0.67, 0.04);
+      chairGroup.add(armPad);
+    });
+
+    const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.4, 16), brushedMetalMat);
+    chairStem.position.y = 0.24;
     chairGroup.add(chairStem);
 
     const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 5), brushedMetalMat);
     chairBase.position.y = 0.05;
     chairGroup.add(chairBase);
 
-    chairGroup.position.set(-0.22, 0, 0.58);
-    chairGroup.rotation.y = 0.22;
+    chairGroup.position.set(-0.38, 0, 0.72);
+    chairGroup.rotation.y = 0.36;
     scene.add(chairGroup);
 
-    // Architectural Potted Plant (right foreground corner)
+    // Architectural Potted Plant (far right framing corner, clear of portrait sightline)
     const plantGroup = new THREE.Group();
     const pot = new THREE.Mesh(
       new THREE.CylinderGeometry(0.24, 0.17, 0.44, 24),
@@ -809,11 +871,11 @@ function initHeroStudio() {
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x2a4f3f, roughness: 0.68 });
     const leafGeo = new THREE.DodecahedronGeometry(0.2, 0);
     const crownOffsets = [
-      [0, 1.38, 0, 1.15],
-      [0.18, 1.18, 0.12, 0.82],
-      [-0.17, 1.24, -0.09, 0.85],
-      [0.1, 1.48, -0.14, 0.72],
-      [-0.12, 1.08, 0.16, 0.65],
+      [0, 1.38, 0, 1.1],
+      [0.18, 1.18, 0.12, 0.8],
+      [-0.17, 1.24, -0.09, 0.82],
+      [0.1, 1.48, -0.14, 0.7],
+      [-0.12, 1.08, 0.16, 0.62],
     ];
     crownOffsets.forEach(([x, y, z, s]) => {
       const leaf = new THREE.Mesh(leafGeo, leafMat);
@@ -822,13 +884,14 @@ function initHeroStudio() {
       leaf.castShadow = true;
       plantGroup.add(leaf);
     });
-    plantGroup.position.set(2.35, 0, -0.95);
+    plantGroup.position.set(2.96, 0, -1.25);
+    plantGroup.scale.setScalar(0.92);
     scene.add(plantGroup);
 
-    // 10. Framed REAL Portrait of Bacha Hussain on Back Wall
+    // 10. Framed REAL Portrait of Bacha Hussain on Back Wall (prominent gallery focal point)
     const portraitGroup = new THREE.Group();
-    const pW = 1.06;
-    const pH = 1.36;
+    const pW = 1.14;
+    const pH = 1.46;
     const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(pW + 0.14, pH + 0.14, 0.07), brassMat);
     frameOuter.castShadow = true;
     portraitGroup.add(frameOuter);
@@ -850,56 +913,66 @@ function initHeroStudio() {
     clickableMeshes.push(portraitPlane);
 
     // Small museum gallery picture light above portrait
-    const picLightBar = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.032, 0.045), brassMat);
+    const picLightBar = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.032, 0.045), brassMat);
     picLightBar.position.set(0, pH / 2 + 0.22, 0.14);
     portraitGroup.add(picLightBar);
 
-    const picLightGlow = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.012, 0.02), amberGlowMat);
+    const picLightGlow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.02), amberGlowMat);
     picLightGlow.position.set(0, pH / 2 + 0.2, 0.14);
     portraitGroup.add(picLightGlow);
 
-    portraitGroup.position.set(2.22, 1.98, -1.84);
+    portraitGroup.position.set(2.18, 2.02, -1.82);
     scene.add(portraitGroup);
 
-    // 11. Floating Holographic Code Editor Panel
+    // 11. Floating Glass Code Editor Display (grounded visually in left architectural wing)
     const codeTex = createCodeEditorTexture();
-    const codePanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.52, 1.0),
-      new THREE.MeshBasicMaterial({ map: codeTex, transparent: true, side: THREE.DoubleSide })
+    const codeGroup = new THREE.Group();
+    const codeBackplate = new THREE.Mesh(
+      new THREE.BoxGeometry(1.38, 0.92, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0x0b101b, roughness: 0.4, metalness: 0.55 })
     );
-    codePanel.position.set(-1.95, 1.9, -0.15);
-    codePanel.rotation.y = 0.42;
-    codePanel.userData.interactiveKey = 'code';
-    scene.add(codePanel);
-    clickableMeshes.push(codePanel);
+    codeBackplate.position.z = -0.014;
+    codeGroup.add(codeBackplate);
 
-    // 12. Subtle Warm Ambient Dust Particles
-    const particleCount = 120;
+    const codePanelMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.34, 0.88),
+      new THREE.MeshBasicMaterial({ map: codeTex, transparent: true })
+    );
+    codePanelMesh.userData.interactiveKey = 'code';
+    codeGroup.add(codePanelMesh);
+    codeGroup.position.set(-2.15, 1.92, -0.72);
+    codeGroup.rotation.y = 0.36;
+    scene.add(codeGroup);
+    const codePanel = codeGroup;
+    clickableMeshes.push(codePanelMesh);
+
+    // 12. Quiet Ambient Dust Particles
+    const particleCount = 70;
     const pGeom = new THREE.BufferGeometry();
     const pPositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount * 3; i += 3) {
-      pPositions[i] = (Math.random() - 0.5) * 7.5;
-      pPositions[i + 1] = 0.4 + Math.random() * 3.4;
-      pPositions[i + 2] = -1.6 + Math.random() * 4.2;
+      pPositions[i] = (Math.random() - 0.5) * 7.2;
+      pPositions[i + 1] = 0.5 + Math.random() * 3.1;
+      pPositions[i + 2] = -1.6 + Math.random() * 3.8;
     }
     pGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
     const pMat = new THREE.PointsMaterial({
       color: 0xfbbf24,
-      size: 0.032,
+      size: 0.026,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.3,
       depthWrite: false,
     });
     const particles = new THREE.Points(pGeom, pMat);
     scene.add(particles);
 
-    // 13. Projected Interactive Hotspots (sync with 3D anchors)
+    // 13. Projected Interactive Hotspots (3 primary shown initially; secondary revealed on Projects view)
     const hotspotDefs = [
-      { key: 'center', label: 'PUNJ-AFG Connect', index: '1', pos: new THREE.Vector3(0, deskTopY + 0.94, -0.92) },
-      { key: 'left', label: 'Analytics Dashboard', index: '2', pos: new THREE.Vector3(-1.05, deskTopY + 0.84, -0.72) },
-      { key: 'right', label: 'Gemstone Store', index: '3', pos: new THREE.Vector3(1.05, deskTopY + 0.84, -0.72) },
-      { key: 'portrait', label: 'Bacha Hussain', index: '4', pos: new THREE.Vector3(2.22, 2.74, -1.78) },
-      { key: 'code', label: 'Tech Stack', index: '5', pos: new THREE.Vector3(-1.95, 2.48, -0.15) },
+      { key: 'center', label: 'Featured Projects', index: '1', tier: 'primary', pos: new THREE.Vector3(0, deskTopY + 1.06, -0.96) },
+      { key: 'code', label: 'Technology Stack', index: '2', tier: 'primary', pos: new THREE.Vector3(-2.15, 2.52, -0.72) },
+      { key: 'portrait', label: 'About Bacha Hussain', index: '3', tier: 'primary', pos: new THREE.Vector3(2.18, 2.96, -1.8) },
+      { key: 'left', label: 'Analytics Dashboard', index: 'A', tier: 'secondary', pos: new THREE.Vector3(-1.05, deskTopY + 0.9, -0.74) },
+      { key: 'right', label: 'Gemstone Store', index: 'B', tier: 'secondary', pos: new THREE.Vector3(1.05, deskTopY + 0.9, -0.74) },
     ];
 
     const hotspotEls = [];
@@ -908,7 +981,7 @@ function initHeroStudio() {
       hotspotDefs.forEach((def) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'hero-studio-hotspot-btn';
+        btn.className = `hero-studio-hotspot-btn${def.tier === 'secondary' ? ' is-secondary' : ''}`;
         btn.setAttribute('aria-label', `Inspect ${def.label}`);
         btn.innerHTML = `<span class="hero-hotspot-index">${def.index}</span><span>${def.label}</span>`;
         btn.addEventListener('click', (e) => {
@@ -923,11 +996,23 @@ function initHeroStudio() {
     // 14. Info Card Inspection & Smooth Camera Tweening
     let camTween = null;
     let activeKey = null;
+    let currentPreset = 'overview';
 
     function openInfoCard(key) {
       const data = STUDIO_PROJECTS[key];
       if (!data || !infoCard) return;
       activeKey = key;
+      const isProject = key === 'center' || key === 'left' || key === 'right';
+      if (infoProjectTabsWrap) {
+        infoProjectTabsWrap.hidden = !isProject;
+        if (isProject) {
+          infoProjectTabs.forEach((tab) => {
+            const active = tab.getAttribute('data-project') === key;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+        }
+      }
       infoKicker.textContent = data.kicker;
       infoTitle.textContent = data.title;
       infoThumb.src = data.image;
@@ -944,19 +1029,22 @@ function initHeroStudio() {
         infoPrimaryLink.setAttribute('rel', 'noopener noreferrer');
       }
       infoCard.classList.add('is-open');
+      stage.classList.add('has-info-open');
       hotspotEls.forEach((h) => h.el.classList.toggle('is-active', h.key === key));
     }
 
     function closeInfoCard() {
       activeKey = null;
       if (infoCard) infoCard.classList.remove('is-open');
+      stage.classList.remove('has-info-open');
       hotspotEls.forEach((h) => h.el.classList.remove('is-active'));
     }
 
     function flyToPreset(presetName) {
       const preset = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.overview;
+      currentPreset = CAMERA_PRESETS[presetName] ? presetName : 'overview';
       camButtons.forEach((b) => {
-        b.classList.toggle('is-active', b.getAttribute('data-cam') === presetName);
+        b.classList.toggle('is-active', b.getAttribute('data-cam') === currentPreset);
       });
       if (prefersReducedMotion || isSoftwareGl) {
         camera.position.copy(preset.pos);
@@ -982,6 +1070,14 @@ function initHeroStudio() {
       openInfoCard(key);
     }
 
+    infoProjectTabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const projectKey = tab.getAttribute('data-project');
+        if (projectKey) openInfoCard(projectKey);
+      });
+    });
+
     if (infoCloseBtn) {
       infoCloseBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -994,6 +1090,9 @@ function initHeroStudio() {
         const preset = btn.getAttribute('data-cam');
         flyToPreset(preset);
         if (preset === 'overview') closeInfoCard();
+        else if (preset === 'projects') openInfoCard(activeKey === 'left' || activeKey === 'right' ? activeKey : 'center');
+        else if (preset === 'portrait') openInfoCard('portrait');
+        else if (preset === 'code') openInfoCard('code');
       });
     });
 
@@ -1039,6 +1138,7 @@ function initHeroStudio() {
       isExpanded = expand;
       if (expand) stage.classList.remove('is-fallback');
       stage.classList.toggle('is-expanded', expand);
+      document.body.classList.toggle('studio-3d-open', expand);
       controls.enableZoom = expand;
       document.body.style.overflow = expand ? 'hidden' : '';
       handleResize();
@@ -1088,20 +1188,27 @@ function initHeroStudio() {
     onResizeFn = handleResize;
     window.addEventListener('resize', handleResize);
 
-    // Project 3D hotspot coordinates onto viewport overlay
+    // Project 3D hotspot coordinates onto viewport overlay (progressive disclosure: 3 primary initially)
     const projVec = new THREE.Vector3();
     function updateHotspots() {
       if (hotspotEls.length === 0) return;
       const w = canvasWrap.clientWidth;
       const h = canvasWrap.clientHeight;
       hotspotEls.forEach((item) => {
+        const allowed = item.tier === 'primary'
+          ? (currentPreset === 'overview' || item.key === 'center' && currentPreset === 'projects' || item.key === 'portrait' && currentPreset === 'portrait' || item.key === 'code' && currentPreset === 'code')
+          : currentPreset === 'projects';
+        if (!allowed) {
+          item.el.classList.remove('is-visible');
+          return;
+        }
         projVec.copy(item.pos);
-        if (item.key === 'code') projVec.y += codePanel.position.y - 1.9;
+        if (item.key === 'code') projVec.y += codePanel.position.y - 1.92;
         projVec.project(camera);
-        const visible = projVec.z >= -1 && projVec.z <= 1 && Math.abs(projVec.x) <= 0.96 && Math.abs(projVec.y) <= 0.92;
+        const visible = projVec.z >= -1 && projVec.z <= 1 && Math.abs(projVec.x) <= 0.92 && Math.abs(projVec.y) <= 0.88;
         if (visible) {
-          const sx = (projVec.x * 0.5 + 0.5) * w;
-          const sy = (-projVec.y * 0.5 + 0.5) * h;
+          const sx = Math.max(56, Math.min(w - 56, (projVec.x * 0.5 + 0.5) * w));
+          const sy = Math.max(54, Math.min(h - 68, (-projVec.y * 0.5 + 0.5) * h));
           item.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`;
           item.el.classList.add('is-visible');
         } else {
@@ -1151,9 +1258,9 @@ function initHeroStudio() {
       }
 
       if (motionEnabled) {
-        codePanel.position.y = 1.9 + Math.sin(t * 1.15) * 0.045;
-        particles.rotation.y = t * 0.035;
-        deskLampLight.intensity = 3.1 + Math.sin(t * 1.6) * 0.14;
+        codePanel.position.y = 1.92 + Math.sin(t * 1.1) * 0.032;
+        particles.rotation.y = t * 0.025;
+        deskLampLight.intensity = 3.05 + Math.sin(t * 1.5) * 0.1;
       }
 
       controls.update();
