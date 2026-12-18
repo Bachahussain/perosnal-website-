@@ -243,13 +243,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 9. Contact Form with EmailJS
+    // 9. Contact Form with EmailJS (skipped when booking.js handles Firestore + EmailJS)
     const contactForm = document.getElementById('portfolio-contact-form');
     const formStatus = document.getElementById('form-status');
-    if (contactForm) {
-        const PUBLIC_KEY = "SfkXwzBeZdSWrjK8_";
-        const SERVICE_ID = "service_uxve4km";
-        const TEMPLATE_ID = "template_xav24fb";
+    if (contactForm && contactForm.dataset.managedByBooking !== 'true') {
+        const PUBLIC_KEY = "K-6Oe9Ojj8g5Sk73b";
+        const SERVICE_ID = "service_o4o2gtq";
+        const TEMPLATE_ID = "template_agkp122";
         emailjs.init(PUBLIC_KEY);
         contactForm.addEventListener('submit', function (e) {
             e.preventDefault();

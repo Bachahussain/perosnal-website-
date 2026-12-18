@@ -89,8 +89,8 @@
         },
         "slotKey": {
           "type": "string",
-          "minLength": 12,
-          "maxLength": 32,
+          "minLength": 16,
+          "maxLength": 16,
           "pattern": "^\\d{4}-\\d{2}-\\d{2}__\\d{4}$"
         },
         "status": {
@@ -191,6 +191,69 @@
         "updatedAt"
       ]
     },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private message submitted from the portfolio contact form, saved permanently even if email relay is offline.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "read",
+            "replied"
+          ]
+        },
+        "emailStatus": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "sent",
+            "failed"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "subject",
+        "message",
+        "status",
+        "emailStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "AdminUser": {
       "title": "AdminUser",
       "description": "Optional admin allowlist entry keyed by Firebase Auth UID.",
@@ -225,6 +288,12 @@
         "$ref": "#/entities/BookedSlot"
       },
       "description": "PII-free reservation lock keyed by YYYY-MM-DD__HHMM preventing concurrent double-booking."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Private contact form submissions readable/manageable only by verified admins; public create ensures no message is lost."
     },
     "/admins/{userId}": {
       "schema": {

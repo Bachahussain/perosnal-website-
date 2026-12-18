@@ -172,6 +172,37 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'fullName',
+          'email',
+          'subject',
+          'message',
+          'status',
+          'emailStatus',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fullName',
+          'email',
+          'subject',
+          'message',
+          'status',
+          'emailStatus',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 180 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 3000 &&
+        data.status is string && data.status in ['new', 'read', 'replied'] &&
+        data.emailStatus is string && data.emailStatus in ['pending', 'sent', 'failed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ------------------------------------------------------------------
     // /bookings/{bookingId} — Private PII Collection (Admin-only Read)
     // ------------------------------------------------------------------
@@ -216,6 +247,30 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isValidId(slotKey) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // /contactMessages/{messageId} — Private Contact Form Inbox
+    // ------------------------------------------------------------------
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().emailStatus == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'emailStatus', 'updatedAt']);
+
+      allow delete: if isValidId(messageId) && isAdmin();
     }
 
     // ------------------------------------------------------------------
