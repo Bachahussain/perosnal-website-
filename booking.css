@@ -1638,6 +1638,51 @@
     line-height: 1.5;
 }
 
+.admin-gate-icon {
+    font-size: 1.75rem;
+    color: #fbbf24;
+    display: inline-block;
+}
+
+.admin-auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.admin-fulltab-link {
+    text-decoration: none;
+}
+
+.admin-auth-gate .admin-iframe-tip {
+    margin: 14px 0 0;
+    font-size: 0.79rem;
+    color: #94a3b8;
+    line-height: 1.45;
+}
+
+.admin-gate-alert {
+    margin-top: 16px;
+    justify-content: center;
+    text-align: left;
+}
+
+.admin-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 48px 16px;
+}
+
+.admin-spinner-lg {
+    font-size: 1.75rem;
+    color: #fbbf24;
+}
+
 .admin-kpi-row {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1681,6 +1726,13 @@
     border-radius: 14px;
     border: 1px solid rgba(148, 163, 184, 0.18);
     background: rgba(15, 23, 42, 0.75);
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-booking-item.is-busy {
+    opacity: 0.65;
+    pointer-events: none;
+    border-color: rgba(251, 191, 36, 0.45);
 }
 
 .admin-booking-top {
@@ -1895,7 +1947,18 @@
     color: #0b1120;
 }
 
+.admin-top-refresh {
+    margin-left: auto;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+}
+
 .admin-relay-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
     margin-bottom: 16px;
     padding: 12px 15px;
     border-radius: 12px;
@@ -1904,6 +1967,24 @@
     color: #fde68a;
     font-size: 0.83rem;
     line-height: 1.5;
+}
+
+.admin-relay-notice.is-active {
+    border-color: rgba(16, 185, 129, 0.38);
+    background: rgba(6, 78, 59, 0.28);
+    color: #a7f3d0;
+}
+
+.admin-sync-time {
+    font-size: 0.76rem;
+    opacity: 0.82;
+    white-space: nowrap;
+}
+
+.admin-inline-alert {
+    margin-top: 0;
+    margin-bottom: 14px;
+    align-items: center;
 }
 
 .admin-relay-notice a {
@@ -2070,6 +2151,26 @@
 
     .admin-modal-body {
         padding: 16px;
+    }
+
+    .admin-auth-gate {
+        margin: 16px auto;
+        padding: 22px 16px;
+    }
+
+    .admin-auth-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-auth-actions .booking-btn-primary,
+    .admin-auth-actions .booking-btn-secondary {
+        width: 100%;
+    }
+
+    .admin-top-refresh {
+        margin-left: 0;
+        width: 100%;
     }
 }
 

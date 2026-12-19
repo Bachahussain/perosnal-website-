@@ -2,7 +2,10 @@ import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebase
 import {
     getAuth,
     GoogleAuthProvider,
+    browserLocalPersistence,
+    browserSessionPersistence,
     onAuthStateChanged,
+    setPersistence,
     signInWithPopup,
     signOut
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
@@ -366,6 +369,8 @@ let isCurrentUserAdmin = false;
 let authReady = false;
 const slotCache = new Map();
 let activeDropdownCloseFn = null;
+let adminLoadPromise = null;
+let adminNoticeTimer = null;
 
 const state = {
     step: 1,
@@ -400,6 +405,11 @@ const state = {
     adminBookings: [],
     adminMessages: [],
     adminLoading: false,
+    adminHasLoaded: false,
+    adminLastLoadedAt: null,
+    adminSigningIn: false,
+    adminBusyIds: new Set(),
+    adminNotice: '',
     adminError: '',
     adminEmailRelayWarning: '',
     smtpConfigured: false,
@@ -549,17 +559,68 @@ async function testConnection() {
     }
 }
 
+function isEmbeddedInIframe() {
+    try {
+        return window.self !== window.top;
+    } catch (_err) {
+        return true;
+    }
+}
+
+function getFullTabAdminUrl() {
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('admin', '1');
+        url.hash = 'booking';
+        return url.toString();
+    } catch (_err) {
+        return '?admin=1#booking';
+    }
+}
+
+function showAdminNotice(message) {
+    state.adminNotice = message;
+    if (adminNoticeTimer) clearTimeout(adminNoticeTimer);
+    adminNoticeTimer = setTimeout(() => {
+        state.adminNotice = '';
+        const modal = document.getElementById('bookingAdminModal');
+        if (modal && modal.classList.contains('is-open') && isCurrentUserAdmin) {
+            renderAdminModalBody();
+        }
+    }, 3200);
+}
+
 function ensureFirebase() {
     if (firebaseInitPromise) return firebaseInitPromise;
     firebaseInitPromise = (async () => {
         try {
-            const res = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+            let res;
+            try {
+                res = await fetch('/firebase-applet-config.json', {
+                    cache: 'no-store',
+                    signal: controller?.signal
+                });
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
             if (!res.ok) throw new Error('Firebase config file unavailable.');
             const cfg = await res.json();
             const app = getApps().length ? getApp() : initializeApp(cfg);
             db = getFirestore(app, cfg.firestoreDatabaseId);
             auth = getAuth(app);
+
+            // Persist admin login across page refreshes (graceful fallback if storage is blocked)
+            setPersistence(auth, browserLocalPersistence).catch(() => {
+                setPersistence(auth, browserSessionPersistence).catch(() => {});
+            });
+
             googleProvider = new GoogleAuthProvider();
+            googleProvider.setCustomParameters({
+                prompt: 'select_account',
+                login_hint: ADMIN_EMAIL
+            });
             firebaseReady = true;
             testConnection();
 
@@ -567,7 +628,8 @@ function ensureFirebase() {
                 currentUser = user;
                 isCurrentUserAdmin = false;
                 if (user) {
-                    if (user.email === ADMIN_EMAIL && user.emailVerified === true) {
+                    const userEmail = String(user.email || '').trim().toLowerCase();
+                    if (userEmail === ADMIN_EMAIL.toLowerCase() && user.emailVerified === true) {
                         isCurrentUserAdmin = true;
                     } else {
                         try {
@@ -579,16 +641,23 @@ function ensureFirebase() {
                     }
                 }
                 authReady = true;
+                state.adminSigningIn = false;
                 const modal = document.getElementById('bookingAdminModal');
                 if (modal && modal.classList.contains('is-open')) {
-                    if (isCurrentUserAdmin) await loadAdminData();
-                    else renderAdminModalBody();
+                    if (isCurrentUserAdmin) {
+                        await loadAdminData({ silent: state.adminHasLoaded });
+                    } else {
+                        renderAdminModalBody();
+                    }
                 }
             });
             return true;
         } catch (error) {
             console.error('Failed to initialize Firebase:', error);
             firebaseReady = false;
+            authReady = true;
+            // Clear cached promise so subsequent retries can succeed cleanly
+            firebaseInitPromise = null;
             return false;
         }
     })();
@@ -2385,20 +2454,40 @@ function wireContactForm() {
 function openAdminModal() {
     const modal = document.getElementById('bookingAdminModal');
     if (!modal) return;
+    state.adminError = '';
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+
+    // Render instantly from cached state (never blocks opening)
+    renderAdminModalBody();
+
     fetch('/api/email-status')
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-            if (data && typeof data.configured === 'boolean') {
+            if (data && typeof data.configured === 'boolean' && state.smtpConfigured !== data.configured) {
                 state.smtpConfigured = data.configured;
-                if (isCurrentUserAdmin) renderAdminModalBody();
+                if (isCurrentUserAdmin && modal.classList.contains('is-open')) renderAdminModalBody();
             }
         })
         .catch(() => {});
-    ensureFirebase().then(() => {
-        if (isCurrentUserAdmin) loadAdminData();
+
+    // Safety fallback so auth state never spins indefinitely
+    setTimeout(() => {
+        if (!authReady) {
+            authReady = true;
+            if (modal.classList.contains('is-open')) renderAdminModalBody();
+        }
+    }, 4500);
+
+    ensureFirebase().then((ok) => {
+        if (!modal.classList.contains('is-open')) return;
+        if (!ok && !firebaseReady) {
+            state.adminError = 'Could not connect to the booking authentication service. Check your connection and retry.';
+            renderAdminModalBody();
+            return;
+        }
+        if (isCurrentUserAdmin) loadAdminData({ silent: state.adminHasLoaded });
         else renderAdminModalBody();
     });
 }
@@ -2409,148 +2498,257 @@ function closeAdminModal() {
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    state.adminSigningIn = false;
 }
 
 function handleAdminSignIn() {
+    if (state.adminSigningIn) return;
     if (!firebaseReady || !auth || !googleProvider) {
-        state.adminError = 'Authentication is still initializing. Please wait a moment and click Sign in again.';
-        ensureFirebase();
+        state.adminError = 'Connecting to authentication service… Please wait a moment and click Sign in again.';
+        ensureFirebase().then(() => {
+            if (firebaseReady) state.adminError = '';
+            renderAdminModalBody();
+        });
         renderAdminModalBody();
         return;
     }
+
+    state.adminSigningIn = true;
     state.adminError = '';
-    // Call signInWithPopup synchronously inside the click event so browsers preserve the user gesture.
-    signInWithPopup(auth, googleProvider).catch((error) => {
-        const code = error?.code || '';
-        if (code === 'auth/popup-blocked') {
-            state.adminError = 'Your browser blocked the Google Sign-In popup. Allow popups for this site in the address bar (or open the app in a full browser tab) and click Sign in again.';
-        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-            state.adminError = 'Sign-in window was closed before completing login. Click Sign in with Google to try again.';
-        } else if (code === 'auth/unauthorized-domain') {
-            state.adminError = 'This domain is not yet authorized in Firebase Authentication. Add it under Authentication → Settings → Authorized domains in the Firebase Console.';
-        } else {
-            state.adminError = error instanceof Error ? error.message : 'Sign-in failed. Please try again.';
-        }
+    renderAdminModalBody();
+
+    // Call signInWithPopup synchronously inside the click gesture so browsers allow it.
+    let popupPromise;
+    try {
+        popupPromise = signInWithPopup(auth, googleProvider);
+    } catch (syncError) {
+        state.adminSigningIn = false;
+        state.adminError = syncError instanceof Error ? syncError.message : 'Unable to start Google Sign-In.';
         renderAdminModalBody();
-    });
+        return;
+    }
+
+    popupPromise
+        .then(() => {
+            state.adminSigningIn = false;
+            state.adminError = '';
+        })
+        .catch((error) => {
+            state.adminSigningIn = false;
+            const code = error?.code || '';
+            const host = window.location.hostname || 'this domain';
+
+            if (code === 'auth/cancelled-popup-request') {
+                // Usually caused by a second click while a popup is opening — don't alarm the user
+                state.adminError = '';
+            } else if (code === 'auth/popup-blocked') {
+                state.adminError = 'Your browser blocked the Google Sign-In popup. Allow popups for this site or use "Open Admin in New Tab" below.';
+            } else if (code === 'auth/popup-closed-by-user') {
+                state.adminError = isEmbeddedInIframe()
+                    ? 'The sign-in popup closed early inside the embedded preview. Click "Open Admin in New Tab" below for reliable one-click login.'
+                    : 'Sign-in window was closed before completing login. Click Sign in with Google to try again.';
+            } else if (code === 'auth/unauthorized-domain') {
+                state.adminError = `Domain "${host}" is not yet authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains.`;
+            } else if (code === 'auth/network-request-failed') {
+                state.adminError = 'Network issue while contacting Google Sign-In. Check your internet connection and retry.';
+            } else if (code === 'auth/operation-not-allowed') {
+                state.adminError = 'Google Sign-In is not enabled for this Firebase project yet. Enable it under Authentication → Sign-in method.';
+            } else {
+                state.adminError = error instanceof Error ? error.message : 'Sign-in failed. Please try again.';
+            }
+            renderAdminModalBody();
+        });
 }
 
 async function handleAdminSignOut() {
     if (!auth) return;
-    await signOut(auth);
+    try {
+        await signOut(auth);
+    } catch (error) {
+        state.adminError = 'Could not sign out cleanly. Please refresh the page.';
+    }
     state.adminBookings = [];
     state.adminMessages = [];
+    state.adminHasLoaded = false;
+    state.adminLastLoadedAt = null;
+    state.adminNotice = '';
+    state.adminError = '';
     renderAdminModalBody();
 }
 
-async function loadAdminData() {
+function loadAdminData({ silent = false } = {}) {
     if (!isCurrentUserAdmin || !db) {
         renderAdminModalBody();
-        return;
+        return Promise.resolve();
     }
-    state.adminLoading = true;
-    state.adminError = '';
-    renderAdminModalBody();
+    // Deduplicate concurrent fetches so auth listener + modal open never double-query
+    if (adminLoadPromise) return adminLoadPromise;
 
-    try {
-        const [bookingsSnap, messagesSnap] = await Promise.all([
-            getDocs(query(collection(db, 'bookings'), orderBy('createdAt', 'desc'), limit(100))),
-            getDocs(query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'), limit(100)))
-        ]);
-        state.adminBookings = bookingsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        state.adminMessages = messagesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (error) {
-        handleFirestoreError(error, OperationType.LIST, 'bookings/contactMessages');
-        state.adminError = 'Could not load admin records from Firestore.';
-    } finally {
-        state.adminLoading = false;
+    if (!silent) {
+        state.adminLoading = true;
+        state.adminError = '';
         renderAdminModalBody();
     }
+
+    adminLoadPromise = (async () => {
+        try {
+            const [bookingsSnap, messagesSnap] = await Promise.all([
+                getDocs(query(collection(db, 'bookings'), orderBy('createdAt', 'desc'), limit(100))),
+                getDocs(query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'), limit(100)))
+            ]);
+            state.adminBookings = bookingsSnap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+            state.adminMessages = messagesSnap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+            state.adminHasLoaded = true;
+            state.adminLastLoadedAt = new Date();
+            state.adminError = '';
+        } catch (error) {
+            handleFirestoreError(error, OperationType.LIST, 'bookings/contactMessages');
+            const msg = String(error?.message || '').toLowerCase();
+            state.adminError = msg.includes('permission')
+                ? 'Permission denied while reading admin records. Confirm you are signed in with hussainllc11@gmail.com.'
+                : msg.includes('quota')
+                    ? 'Daily Firestore free-tier quota exceeded. It resets at midnight Pacific time.'
+                    : 'Could not load admin records from Firestore. Click Refresh to try again.';
+        } finally {
+            state.adminLoading = false;
+            adminLoadPromise = null;
+            const modal = document.getElementById('bookingAdminModal');
+            if (modal && modal.classList.contains('is-open')) renderAdminModalBody();
+        }
+    })();
+
+    return adminLoadPromise;
 }
 
 async function saveAdminBookingUpdate(booking, nextStatus, nextEmailStatus, nextNotes) {
-    if (!isCurrentUserAdmin || !db) return;
+    if (!isCurrentUserAdmin || !db || state.adminBusyIds.has(booking.id)) return;
     state.adminError = '';
+    state.adminBusyIds.add(booking.id);
+    renderAdminBookingsList();
+
     const ref = doc(db, 'bookings', booking.id);
+    const cleanNotes = String(nextNotes || '').trim().slice(0, 1000);
+    let slotReleased = false;
+
     try {
         if (nextStatus === 'cancelled' && booking.slotKey) {
             const batch = writeBatch(db);
             batch.update(ref, {
                 status: nextStatus,
                 emailStatus: nextEmailStatus,
-                adminNotes: nextNotes.trim().slice(0, 1000),
+                adminNotes: cleanNotes,
                 updatedAt: serverTimestamp()
             });
-            const slotRef = doc(db, 'bookedSlots', booking.slotKey);
-            const slotSnap = await getDoc(slotRef);
-            if (slotSnap.exists() && slotSnap.data().bookingId === booking.id) {
-                batch.delete(slotRef);
+            try {
+                const slotRef = doc(db, 'bookedSlots', booking.slotKey);
+                const slotSnap = await getDoc(slotRef);
+                if (slotSnap.exists() && slotSnap.data().bookingId === booking.id) {
+                    batch.delete(slotRef);
+                    slotReleased = true;
+                }
+            } catch (_slotErr) {
+                // Still save booking status even if slot lock was already removed
             }
             await batch.commit();
-            slotCache.delete(booking.date);
+            if (booking.date) slotCache.delete(booking.date);
         } else {
             await updateDoc(ref, {
                 status: nextStatus,
                 emailStatus: nextEmailStatus,
-                adminNotes: nextNotes.trim().slice(0, 1000),
+                adminNotes: cleanNotes,
                 updatedAt: serverTimestamp()
             });
         }
-        await loadAdminData();
+
+        // Optimistic local update (instant, zero full-list refetch flash!)
+        state.adminBookings = state.adminBookings.map((item) =>
+            item.id === booking.id
+                ? { ...item, status: nextStatus, emailStatus: nextEmailStatus, adminNotes: cleanNotes, updatedAt: new Date() }
+                : item
+        );
+        showAdminNotice(slotReleased ? `Booking ${booking.id} cancelled & time slot released.` : `Saved updates for ${booking.id}.`);
     } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, `bookings/${booking.id}`);
-        state.adminError = 'Failed to update booking status.';
+        state.adminError = 'Failed to update booking status. Please try again.';
+    } finally {
+        state.adminBusyIds.delete(booking.id);
         renderAdminModalBody();
     }
 }
 
 async function deleteBookingAndReleaseSlot(booking) {
-    if (!isCurrentUserAdmin || !db) return;
+    if (!isCurrentUserAdmin || !db || state.adminBusyIds.has(booking.id)) return;
     state.adminError = '';
+    state.adminBusyIds.add(booking.id);
+    renderAdminBookingsList();
+
     try {
         const batch = writeBatch(db);
         batch.delete(doc(db, 'bookings', booking.id));
         if (booking.slotKey) {
-            const slotRef = doc(db, 'bookedSlots', booking.slotKey);
-            const slotSnap = await getDoc(slotRef);
-            if (slotSnap.exists() && slotSnap.data().bookingId === booking.id) {
-                batch.delete(slotRef);
+            try {
+                const slotRef = doc(db, 'bookedSlots', booking.slotKey);
+                const slotSnap = await getDoc(slotRef);
+                if (slotSnap.exists() && slotSnap.data().bookingId === booking.id) {
+                    batch.delete(slotRef);
+                }
+            } catch (_slotErr) {
+                // Continue deleting the booking doc cleanly
             }
         }
         await batch.commit();
-        slotCache.delete(booking.date);
-        await loadAdminData();
+        if (booking.date) slotCache.delete(booking.date);
+        state.adminBookings = state.adminBookings.filter((item) => item.id !== booking.id);
+        showAdminNotice(`Deleted booking ${booking.id} and released its slot.`);
     } catch (error) {
         handleFirestoreError(error, OperationType.DELETE, `bookings/${booking.id}`);
         state.adminError = 'Could not delete booking and release its time slot.';
+    } finally {
+        state.adminBusyIds.delete(booking.id);
         renderAdminModalBody();
     }
 }
 
 async function updateContactMessageStatus(msg, nextStatus) {
-    if (!isCurrentUserAdmin || !db) return;
+    if (!isCurrentUserAdmin || !db || state.adminBusyIds.has(msg.id)) return;
+    state.adminError = '';
+    state.adminBusyIds.add(msg.id);
+    renderAdminModalBody();
+
     try {
         await updateDoc(doc(db, 'contactMessages', msg.id), {
             status: nextStatus,
             emailStatus: msg.emailStatus || 'pending',
             updatedAt: serverTimestamp()
         });
-        await loadAdminData();
+        state.adminMessages = state.adminMessages.map((item) =>
+            item.id === msg.id ? { ...item, status: nextStatus, updatedAt: new Date() } : item
+        );
+        showAdminNotice(`Message marked as ${nextStatus}.`);
     } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, `contactMessages/${msg.id}`);
         state.adminError = 'Failed to update message status.';
+    } finally {
+        state.adminBusyIds.delete(msg.id);
         renderAdminModalBody();
     }
 }
 
 async function deleteContactMessage(msg) {
-    if (!isCurrentUserAdmin || !db) return;
+    if (!isCurrentUserAdmin || !db || state.adminBusyIds.has(msg.id)) return;
+    state.adminError = '';
+    state.adminBusyIds.add(msg.id);
+    renderAdminModalBody();
+
     try {
         await deleteDoc(doc(db, 'contactMessages', msg.id));
-        await loadAdminData();
+        state.adminMessages = state.adminMessages.filter((item) => item.id !== msg.id);
+        showAdminNotice('Contact message deleted.');
     } catch (error) {
         handleFirestoreError(error, OperationType.DELETE, `contactMessages/${msg.id}`);
         state.adminError = 'Failed to delete contact message.';
+    } finally {
+        state.adminBusyIds.delete(msg.id);
         renderAdminModalBody();
     }
 }
@@ -2564,23 +2762,58 @@ function renderAdminModalBody() {
     if (signOutBtn) signOutBtn.style.display = currentUser ? 'inline-flex' : 'none';
 
     if (!authReady) {
-        body.appendChild(el('div', 'admin-empty', 'Checking authentication status...'));
+        const loading = el('div', 'admin-empty admin-loading-state');
+        loading.append(
+            el('i', 'fas fa-circle-notch fa-spin admin-spinner-lg'),
+            el('p', '', 'Connecting to authentication service…')
+        );
+        body.appendChild(loading);
         return;
     }
 
     if (!currentUser) {
+        const inIframe = isEmbeddedInIframe();
         const gate = el('div', 'admin-auth-gate');
         gate.append(
-            el('i', 'fas fa-lock'),
+            el('i', 'fas fa-lock admin-gate-icon'),
             el('h4', '', 'Administrator Sign-In Required'),
-            el('p', '', 'Sign in with your authorized Google account to manage consultation bookings and contact form messages.')
+            el('p', '', `Sign in with your authorized Google account (${ADMIN_EMAIL}) to manage consultation bookings and contact form messages.`)
         );
+
+        const actions = el('div', 'admin-auth-actions');
         const btn = el('button', 'booking-btn-primary');
         btn.type = 'button';
-        btn.append(el('i', 'fab fa-google'), ' Sign in with Google');
+        btn.disabled = state.adminSigningIn;
+        if (state.adminSigningIn) {
+            btn.append(el('i', 'fas fa-circle-notch fa-spin'), ' Opening Google Sign-In...');
+        } else {
+            btn.append(el('i', 'fab fa-google'), ' Sign in with Google');
+        }
         btn.addEventListener('click', handleAdminSignIn);
-        gate.appendChild(btn);
-        if (state.adminError) gate.appendChild(el('div', 'booking-alert is-error', state.adminError));
+        actions.appendChild(btn);
+
+        // Provide reliable full-tab link when inside an iframe or after a popup error
+        if (inIframe || state.adminError) {
+            const tabLink = el('a', 'booking-btn-secondary admin-fulltab-link');
+            tabLink.href = getFullTabAdminUrl();
+            tabLink.target = '_blank';
+            tabLink.rel = 'noopener noreferrer';
+            tabLink.append(el('i', 'fas fa-arrow-up-right-from-square'), ' Open Admin in New Tab');
+            actions.appendChild(tabLink);
+        }
+
+        gate.appendChild(actions);
+
+        if (inIframe && !state.adminError) {
+            gate.appendChild(el('p', 'admin-iframe-tip', 'Tip: If your browser blocks sign-in popups inside this preview, use "Open Admin in New Tab" for instant login.'));
+        }
+
+        if (state.adminError) {
+            const errBox = el('div', 'booking-alert is-error admin-gate-alert');
+            errBox.setAttribute('role', 'alert');
+            errBox.append(el('i', 'fas fa-circle-exclamation'), el('span', '', state.adminError));
+            gate.appendChild(errBox);
+        }
         body.appendChild(gate);
         return;
     }
@@ -2588,11 +2821,11 @@ function renderAdminModalBody() {
     if (!isCurrentUserAdmin) {
         const gate = el('div', 'admin-auth-gate');
         gate.append(
-            el('i', 'fas fa-user-shield'),
+            el('i', 'fas fa-user-shield admin-gate-icon'),
             el('h4', '', 'Access Restricted'),
-            el('p', '', `Signed in as ${currentUser.email || 'unknown user'}. Only the authorized administrator account can read private bookings and messages.`)
+            el('p', '', `Signed in as ${currentUser.email || 'unknown user'}. Only the authorized administrator account (${ADMIN_EMAIL}) can access private bookings and messages.`)
         );
-        const btn = el('button', 'booking-btn-secondary', 'Sign Out');
+        const btn = el('button', 'booking-btn-secondary', 'Switch Account / Sign Out');
         btn.type = 'button';
         btn.addEventListener('click', handleAdminSignOut);
         gate.appendChild(btn);
@@ -2600,17 +2833,33 @@ function renderAdminModalBody() {
         return;
     }
 
-    // Email provider status notice
-    const relay = el('div', 'admin-relay-notice');
-    relay.append(
-        el('strong', '', 'Email Delivery: '),
+    // Email provider status bar
+    const relay = el('div', 'admin-relay-notice' + (state.smtpConfigured ? ' is-active' : ''));
+    const relayText = el('span');
+    relayText.append(
+        el('strong', '', state.smtpConfigured ? 'Email Service Active: ' : 'Email Delivery: '),
         state.smtpConfigured
-            ? 'Free branded email service is active — HTML confirmations with .ics calendar invites send with zero EmailJS branding.'
-            : (state.adminEmailRelayWarning || 'Currently using EmailJS fallback (includes EmailJS footer). Add BREVO_API_KEY + BREVO_SENDER_EMAIL (free, no App Password needed) in Settings → Secrets for zero-branding branded emails.')
+            ? 'Branded HTML confirmations with calendar invites (.ics) are live.'
+            : (state.adminEmailRelayWarning || 'Running in fallback mode. Configure GMAIL_USER and GMAIL_APP_PASSWORD in Secrets for direct branded emails.')
     );
+    relay.append(el('i', state.smtpConfigured ? 'fas fa-circle-check' : 'fas fa-circle-info'), relayText);
+    if (state.adminLastLoadedAt) {
+        relay.appendChild(el('span', 'admin-sync-time', `Synced ${state.adminLastLoadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`));
+    }
     body.appendChild(relay);
 
-    if (state.adminError) body.appendChild(el('div', 'booking-alert is-error', state.adminError));
+    if (state.adminNotice) {
+        const ok = el('div', 'booking-alert is-success admin-inline-alert');
+        ok.append(el('i', 'fas fa-check-circle'), el('span', '', state.adminNotice));
+        body.appendChild(ok);
+    }
+
+    if (state.adminError) {
+        const err = el('div', 'booking-alert is-error admin-inline-alert');
+        err.setAttribute('role', 'alert');
+        err.append(el('i', 'fas fa-triangle-exclamation'), el('span', '', state.adminError));
+        body.appendChild(err);
+    }
 
     // Tabs
     const tabs = el('div', 'admin-tabs');
@@ -2630,7 +2879,14 @@ function renderAdminModalBody() {
         state.adminTab = 'messages';
         renderAdminModalBody();
     });
-    tabs.append(bookingsTab, msgsTab);
+
+    const topRefreshBtn = el('button', 'booking-btn-secondary admin-top-refresh');
+    topRefreshBtn.type = 'button';
+    topRefreshBtn.disabled = state.adminLoading;
+    topRefreshBtn.append(el('i', `fas fa-rotate-right${state.adminLoading ? ' fa-spin' : ''}`), state.adminLoading ? ' Syncing…' : ' Sync');
+    topRefreshBtn.addEventListener('click', () => loadAdminData({ silent: state.adminHasLoaded }));
+
+    tabs.append(bookingsTab, msgsTab, topRefreshBtn);
     body.appendChild(tabs);
 
     if (state.adminTab === 'messages') {
@@ -2694,11 +2950,16 @@ function renderAdminModalBody() {
         renderAdminBookingsList();
     });
 
-    const refreshBtn = el('button', 'booking-btn-secondary', 'Refresh');
-    refreshBtn.type = 'button';
-    refreshBtn.addEventListener('click', loadAdminData);
+    const clearBtn = el('button', 'booking-btn-secondary', 'Clear');
+    clearBtn.type = 'button';
+    clearBtn.addEventListener('click', () => {
+        state.adminSearch = '';
+        state.adminCategoryFilter = 'all';
+        state.adminStatusFilter = 'all';
+        renderAdminModalBody();
+    });
 
-    filters.append(searchInput, catSelect, statusSelect, refreshBtn);
+    filters.append(searchInput, catSelect, statusSelect, clearBtn);
     body.appendChild(filters);
 
     const listWrap = el('div', 'admin-bookings-list');
@@ -2709,8 +2970,10 @@ function renderAdminModalBody() {
 }
 
 function renderAdminMessagesTab(body) {
-    if (state.adminLoading) {
-        body.appendChild(el('div', 'admin-empty', 'Loading contact messages...'));
+    if (state.adminLoading && !state.adminMessages.length) {
+        const loading = el('div', 'admin-empty admin-loading-state');
+        loading.append(el('i', 'fas fa-circle-notch fa-spin admin-spinner-lg'), el('p', '', 'Loading contact messages…'));
+        body.appendChild(loading);
         return;
     }
     if (!state.adminMessages.length) {
@@ -2719,32 +2982,36 @@ function renderAdminMessagesTab(body) {
     }
     const list = el('div', 'admin-bookings-list');
     state.adminMessages.forEach((m) => {
-        const item = el('article', 'admin-booking-item');
+        const busy = state.adminBusyIds.has(m.id);
+        const item = el('article', 'admin-booking-item' + (busy ? ' is-busy' : ''));
         const top = el('div', 'admin-booking-top');
         const heading = el('div');
         heading.append(
             el('h4', 'admin-booking-title', m.subject || 'Contact Message'),
-            el('div', 'admin-booking-sub', `${m.fullName} · ${m.email} · ${formatTimestamp(m.createdAt)}`)
+            el('div', 'admin-booking-sub', `${m.fullName || 'Visitor'} · ${m.email || '—'} · ${formatTimestamp(m.createdAt)}`)
         );
-        const badge = el('span', `admin-status-badge status-${m.status === 'replied' ? 'confirmed' : m.status === 'read' ? 'completed' : 'pending'}`, (m.status || 'new').toUpperCase());
+        const badge = el('span', `admin-status-badge status-${m.status === 'replied' ? 'confirmed' : m.status === 'read' ? 'completed' : 'pending'}`, String(m.status || 'new').toUpperCase());
         top.append(heading, badge);
         item.append(top, el('p', 'admin-booking-desc', m.message || ''));
 
         const ctrl = el('div', 'admin-msg-controls');
         const statusSel = el('select', 'booking-select');
+        statusSel.disabled = busy;
         ['new', 'read', 'replied'].forEach((s) => {
             const o = el('option', '', `Status: ${s}`);
             o.value = s;
             if (m.status === s) o.selected = true;
             statusSel.appendChild(o);
         });
-        const saveBtn = el('button', 'booking-btn-primary', 'Update Status');
+        const saveBtn = el('button', 'booking-btn-primary', busy ? 'Saving…' : 'Update Status');
         saveBtn.type = 'button';
+        saveBtn.disabled = busy;
         saveBtn.style.padding = '10px 16px';
         saveBtn.addEventListener('click', () => updateContactMessageStatus(m, statusSel.value));
 
         const delBtn = el('button', 'booking-btn-danger', 'Delete');
         delBtn.type = 'button';
+        delBtn.disabled = busy;
         delBtn.style.padding = '10px 14px';
         delBtn.addEventListener('click', () => deleteContactMessage(m));
 
@@ -2760,39 +3027,43 @@ function renderAdminBookingsList() {
     if (!wrap) return;
     wrap.textContent = '';
 
-    if (state.adminLoading) {
-        wrap.appendChild(el('div', 'admin-empty', 'Loading bookings...'));
+    if (state.adminLoading && !state.adminBookings.length) {
+        const loading = el('div', 'admin-empty admin-loading-state');
+        loading.append(el('i', 'fas fa-circle-notch fa-spin admin-spinner-lg'), el('p', '', 'Loading bookings…'));
+        wrap.appendChild(loading);
         return;
     }
 
-    const q = state.adminSearch.trim().toLowerCase();
+    const q = String(state.adminSearch || '').trim().toLowerCase();
     const filtered = state.adminBookings.filter((b) => {
         if (state.adminCategoryFilter !== 'all' && b.serviceCategoryId !== state.adminCategoryFilter) return false;
         if (state.adminStatusFilter !== 'all' && b.status !== state.adminStatusFilter) return false;
         if (q) {
-            const hay = `${b.id} ${b.fullName} ${b.email} ${b.companyName} ${b.serviceCategoryTitle} ${b.description}`.toLowerCase();
+            const hay = `${b.id || ''} ${b.fullName || ''} ${b.email || ''} ${b.companyName || ''} ${b.serviceCategoryTitle || ''} ${b.description || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
     });
 
     if (!filtered.length) {
-        wrap.appendChild(el('div', 'admin-empty', 'No bookings match the selected filters.'));
+        wrap.appendChild(el('div', 'admin-empty', state.adminBookings.length ? 'No bookings match the selected filters.' : 'No consultation bookings yet.'));
         return;
     }
 
     filtered.forEach((b) => {
-        const item = el('article', 'admin-booking-item');
+        const busy = state.adminBusyIds.has(b.id);
+        const item = el('article', 'admin-booking-item' + (busy ? ' is-busy' : ''));
         const top = el('div', 'admin-booking-top');
         const heading = el('div');
         heading.append(
-            el('h4', 'admin-booking-title', `${b.fullName} — ${b.email}`),
+            el('h4', 'admin-booking-title', `${b.fullName || 'Client'} — ${b.email || '—'}`),
             el('div', 'admin-booking-sub', `Ref: ${b.id}${b.companyName ? ` · ${b.companyName}` : ''}`)
         );
         const badges = el('div', 'admin-badges');
+        const statusVal = String(b.status || 'pending');
         badges.append(
-            el('span', 'admin-cat-badge', b.serviceCategoryTitle || b.serviceCategoryId),
-            el('span', `admin-status-badge status-${b.status}`, (b.status || 'pending').toUpperCase())
+            el('span', 'admin-cat-badge', b.serviceCategoryTitle || b.serviceCategoryId || 'Consultation'),
+            el('span', `admin-status-badge status-${statusVal}`, statusVal.toUpperCase())
         );
         top.append(heading, badges);
         item.appendChild(top);
@@ -2823,6 +3094,7 @@ function renderAdminBookingsList() {
 
         const ctrl = el('div', 'admin-controls-row');
         const statusSel = el('select', 'booking-select');
+        statusSel.disabled = busy;
         ['pending', 'confirmed', 'completed', 'cancelled'].forEach((s) => {
             const o = el('option', '', `Status: ${s}`);
             o.value = s;
@@ -2830,6 +3102,7 @@ function renderAdminBookingsList() {
             statusSel.appendChild(o);
         });
         const emailSel = el('select', 'booking-select');
+        emailSel.disabled = busy;
         [['pending', 'Email: pending'], ['sent', 'Email: sent'], ['failed', 'Email: failed']].forEach(([v, l]) => {
             const o = el('option', '', l);
             o.value = v;
@@ -2838,17 +3111,20 @@ function renderAdminBookingsList() {
         });
         const notesInput = el('input', 'booking-input');
         notesInput.type = 'text';
+        notesInput.disabled = busy;
         notesInput.maxLength = 1000;
         notesInput.placeholder = 'Admin notes (meeting link, follow-up)...';
         notesInput.value = b.adminNotes || '';
 
-        const saveBtn = el('button', 'booking-btn-primary', 'Save');
+        const saveBtn = el('button', 'booking-btn-primary', busy ? 'Saving…' : 'Save');
         saveBtn.type = 'button';
+        saveBtn.disabled = busy;
         saveBtn.style.padding = '10px 16px';
         saveBtn.addEventListener('click', () => saveAdminBookingUpdate(b, statusSel.value, emailSel.value, notesInput.value));
 
         const delBtn = el('button', 'booking-btn-danger', 'Delete & Free Slot');
         delBtn.type = 'button';
+        delBtn.disabled = busy;
         delBtn.style.padding = '10px 14px';
         delBtn.addEventListener('click', () => deleteBookingAndReleaseSlot(b));
 
@@ -2904,10 +3180,22 @@ function applyBookingQueryPreset() {
     }
 }
 
+function applyAdminQueryPreset() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1' || window.location.hash === '#admin') {
+            setTimeout(() => openAdminModal(), 120);
+        }
+    } catch (_err) {
+        // Ignore malformed URLs safely
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     applyBookingQueryPreset();
     renderBookingCard();
     wireContactForm();
     wireEvents();
     ensureFirebase();
+    applyAdminQueryPreset();
 });
