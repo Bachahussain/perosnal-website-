@@ -2248,7 +2248,29 @@ function wireEvents() {
     });
 }
 
+function applyBookingQueryPreset() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const requestedId = (params.get('book') || '').trim();
+        if (!requestedId) return;
+        const matched = SERVICE_CATEGORIES.find((c) => c.id === requestedId);
+        if (!matched) return;
+        state.activeGroup = matched.group || 'All';
+        state.categoryId = matched.id;
+        state.selectedOptions = [];
+        state.step = 2;
+        if (window.location.hash === '#booking') {
+            setTimeout(() => {
+                document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 180);
+        }
+    } catch (_err) {
+        // Ignore malformed URLs safely
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    applyBookingQueryPreset();
     renderBookingCard();
     wireContactForm();
     wireEvents();
