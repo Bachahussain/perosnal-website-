@@ -469,9 +469,6 @@
           <a href="#about" onclick="document.getElementById('studioModalOverlay').classList.remove('active'); document.body.style.overflow=''; const ab = document.getElementById('about'); if(ab) ab.scrollIntoView({behavior:'smooth'});" class="btn-case-live" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; font-weight: 700;">
             <i class="fas fa-door-open"></i> <span>Enter Room 02: Lab</span>
           </a>
-          <a href="Bacha_Hussain_Adil_CV.pdf" download="Bacha_Hussain_Adil_CV.pdf" target="_blank" rel="noopener noreferrer" class="btn-case-repo">
-            <i class="fas fa-file-pdf"></i> <span>Download CV</span>
-          </a>
           <a href="#contact" onclick="document.getElementById('studioModalOverlay').classList.remove('active'); document.body.style.overflow='';" class="btn-case-repo">
             <span>Hire Me</span>
           </a>

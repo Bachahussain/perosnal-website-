@@ -213,56 +213,8 @@
                     </li>
                 </ul>
 
-                <!-- C. SCENE CONTROLS: Settings Gear with Popover -->
-                <div class="nav-scene-controls">
-                    <div class="nav-tooltip-wrapper">
-                        <button type="button" class="nav-icon-btn" id="navSettingsBtn" aria-label="Scene settings" aria-haspopup="dialog" aria-expanded="false">
-                            <i class="fas fa-cog"></i>
-                        </button>
-                        <span class="nav-tooltip" role="tooltip">Scene settings</span>
-                    </div>
-
-                    <!-- Scene Settings Popover -->
-                    <div class="nav-scene-popover" id="sceneSettingsPopover" role="dialog" aria-label="Scene settings" aria-hidden="true">
-                        <div class="popover-header">
-                            <span class="popover-title">Scene settings</span>
-                            <button type="button" class="popover-close-btn" id="popoverCloseBtn" aria-label="Close settings">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                        <div class="popover-body">
-                            <div class="popover-row">
-                                <div class="popover-label-group">
-                                    <span class="popover-label"><i class="fas fa-music"></i> Ambient Lo-Fi</span>
-                                    <span class="popover-desc">Synthesized chords</span>
-                                </div>
-                                <button type="button" class="popover-switch" id="popoverSoundToggle" role="switch" aria-checked="false" aria-label="Toggle ambient sound">
-                                    <span class="switch-knob"></span>
-                                </button>
-                            </div>
-                            <div class="popover-row">
-                                <div class="popover-label-group">
-                                    <span class="popover-label"><i class="fas fa-cube"></i> 3D Motion</span>
-                                    <span class="popover-desc">Parallax & tilts</span>
-                                </div>
-                                <button type="button" class="popover-switch checked" id="popoverMotionToggle" role="switch" aria-checked="true" aria-label="Toggle 3D motion">
-                                    <span class="switch-knob"></span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- D. ACTIONS: Divider + CV + Book a call -->
+                <!-- C. ACTIONS: Book a call -->
                 <div class="nav-actions-group">
-                    <div class="nav-divider" aria-hidden="true"></div>
-                    <div class="nav-tooltip-wrapper nav-cv-wrapper">
-                        <a href="Bacha_Hussain_Adil_CV.pdf" download="Bacha_Hussain_Adil_CV.pdf" target="_blank" rel="noopener noreferrer" class="nav-btn-secondary" aria-label="Download CV (PDF)">
-                            <i class="fas fa-download"></i>
-                            <span class="nav-btn-text">CV</span>
-                        </a>
-                        <span class="nav-tooltip" role="tooltip">Download CV (PDF)</span>
-                    </div>
                     <a href="#booking" class="nav-btn-primary" aria-label="Book a call">
                         <i class="fas fa-paper-plane"></i>
                         <span>Book a call</span>
@@ -312,26 +264,7 @@
                         </li>
                     </ul>
                     <div class="mobile-divider"></div>
-                    <div class="mobile-scene-controls">
-                        <div class="mobile-control-row">
-                            <span class="mobile-control-label"><i class="fas fa-music"></i> Ambient Sound</span>
-                            <button type="button" class="popover-switch" id="mobileSoundToggle" role="switch" aria-checked="false" aria-label="Toggle sound">
-                                <span class="switch-knob"></span>
-                            </button>
-                        </div>
-                        <div class="mobile-control-row">
-                            <span class="mobile-control-label"><i class="fas fa-cube"></i> 3D Motion</span>
-                            <button type="button" class="popover-switch checked" id="mobileMotionToggle" role="switch" aria-checked="true" aria-label="Toggle 3D motion">
-                                <span class="switch-knob"></span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="mobile-divider"></div>
                     <div class="mobile-actions">
-                        <a href="Bacha_Hussain_Adil_CV.pdf" download="Bacha_Hussain_Adil_CV.pdf" target="_blank" rel="noopener noreferrer" class="nav-btn-secondary mobile-btn-full" aria-label="Download CV (PDF)">
-                            <i class="fas fa-download"></i>
-                            <span>Download CV</span>
-                        </a>
                         <a href="#booking" class="nav-btn-primary mobile-btn-full" aria-label="Book a call">
                             <i class="fas fa-paper-plane"></i>
                             <span>Book a call</span>
@@ -555,12 +488,8 @@
                                     <span class="room-3d-chip"><i class="fas fa-brain" style="color: #c084fc;"></i> Gemini AI</span>
                                 </div>
 
-                                <!-- 3D CV & Hire Actions -->
+                                <!-- 3D Hire Action -->
                                 <div class="room-cv-actions">
-                                    <a href="Bacha_Hussain_Adil_CV.pdf" download="Bacha_Hussain_Adil_CV.pdf" target="_blank" rel="noopener noreferrer" class="room-btn-cv" title="Download Official Resume (PDF)">
-                                        <i class="fas fa-file-pdf"></i>
-                                        <span>Download CV (PDF)</span>
-                                    </a>
                                     <a href="#contact" class="room-btn-hire">
                                         <span>Hire Me</span>
                                         <i class="fas fa-paper-plane"></i>
@@ -959,10 +888,6 @@
                     <!-- Resume Lightbox Modal -->
                     <div class="resume-lightbox" id="resumeLightbox" role="dialog" aria-modal="true" aria-label="Bacha Hussain Adil — Complete Resume" aria-hidden="true">
                         <div class="resume-lightbox-toolbar">
-                            <a href="Bacha_Hussain_Adil_CV.pdf" download="Bacha_Hussain_Adil_CV.pdf" target="_blank" rel="noopener noreferrer" class="resume-lightbox-download">
-                                <i class="fas fa-download"></i>
-                                <span>Download PDF</span>
-                            </a>
                             <button type="button" class="resume-lightbox-close" id="resumeLightboxClose" aria-label="Close resume preview">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -2344,7 +2269,7 @@
     <!-- 3D Butterfly Hero Experience -->
     <script type="module" src="butterfly.js?v=2"></script>
     <!-- 3D Studio Walkthrough Script -->
-    <script src="studio-3d.js?v=2"></script>
+    <script src="studio-3d.js?v=3"></script>
     <!-- Consultation Booking Admin Dashboard Modal -->
     <div id="bookingAdminModal" class="admin-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bookingAdminTitle">
         <div class="admin-modal-backdrop" id="bookingAdminBackdrop"></div>
