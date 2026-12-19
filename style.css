@@ -1164,7 +1164,7 @@ section {
 /* Services */
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 30px;
 }
 
@@ -1218,7 +1218,7 @@ section {
 
 .portfolio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
     gap: 36px;
     perspective: 1200px;
 }
@@ -1845,7 +1845,7 @@ section {
 }
 
 .testimonial-card {
-    flex: 0 0 450px;
+    flex: 0 0 min(450px, 86vw);
     background: var(--card-bg) !important;
     border: 1px solid rgba(255, 255, 255, 0.05);
     padding: 40px;
@@ -1900,6 +1900,8 @@ section {
     display: flex;
     align-items: center;
     margin-bottom: 30px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .info-icon {
@@ -2343,12 +2345,13 @@ textarea.form-input {
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .sphere-wrapper {
-        width: 350px;
-        height: 350px;
+        width: min(350px, 86vw);
+        height: min(350px, 86vw);
+        max-width: 100%;
     }
     .sphere-center-profile {
-        width: 135px;
-        height: 135px;
+        width: clamp(104px, 34vw, 135px);
+        height: clamp(104px, 34vw, 135px);
     }
     .sphere-tag {
         font-size: 0.7rem;
@@ -3527,11 +3530,21 @@ textarea.form-input {
 
     .form-input {
         padding: 12px;
-        font-size: 14px;
+        font-size: 16px;
+        min-height: 46px;
     }
 
     .footer-links {
         gap: 15px;
+    }
+
+    .footer-social a {
+        width: 44px;
+        height: 44px;
+    }
+
+    .site-footer {
+        padding: 48px 20px calc(30px + env(safe-area-inset-bottom));
     }
 }
 
@@ -3567,8 +3580,8 @@ textarea.form-input {
     }
 
     .testimonial-card {
-        flex: 0 0 300px;
-        padding: 25px;
+        flex: 0 0 min(300px, 84vw);
+        padding: 22px 18px;
     }
 
     .lightbox-nav {
@@ -3924,12 +3937,17 @@ textarea.form-input {
 @media (max-width: 768px) {
     .timeline-block {
         width: 100%;
-        padding-left: 40px;
+        min-width: 0;
+        padding-left: 26px;
     }
 
     .timeline-dot-center {
-        left: -26px;
+        left: -2px;
         top: 22px;
+    }
+
+    .info-year {
+        letter-spacing: 0.16em;
     }
 
     .timeline-info {
@@ -3938,6 +3956,7 @@ textarea.form-input {
 
     .timeline-card {
         width: 100%;
+        padding: 20px 16px;
     }
 }
 
@@ -4911,10 +4930,10 @@ textarea.form-input {
 /* Breakpoint: < 820px */
 @media (max-width: 819px) {
   .top-navbar {
-    top: 12px !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: calc(100% - 24px) !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    width: calc(100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right))) !important;
     height: 58px !important;
     min-height: 58px !important;
     max-height: 58px !important;
@@ -4941,6 +4960,29 @@ textarea.form-input {
   }
   .nav-hamburger {
     display: flex !important; /* 44px hamburger */
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .top-navbar {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .nav-brand-name {
+    font-size: 0.9rem !important;
+  }
+  .nav-btn-primary {
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+    gap: 5px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav-btn-primary {
+    display: none !important;
   }
 }
 
@@ -5349,8 +5391,8 @@ textarea.form-input {
 
 .resume-lightbox-toolbar {
   position: fixed;
-  top: 20px;
-  right: 24px;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   gap: 10px;

@@ -1042,6 +1042,24 @@
   }
 }
 
+@media (max-width: 374px) {
+  #home.hero-hybrid-section {
+    padding: 86px 12px 30px;
+  }
+
+  .hero-hybrid-headline {
+    font-size: clamp(1.62rem, 8.2vw, 1.95rem);
+  }
+
+  .hero-fallback-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-fallback-project:last-child {
+    grid-column: span 1;
+  }
+}
+
 /* ── Floating Contact Dock (overlap-free across desktop, tablet & mobile) ── */
 .floating-contact-dock {
   position: fixed;
@@ -1158,8 +1176,8 @@ body.hero-info-open .floating-contact-dock {
 @media (max-width: 767px) {
   .floating-contact-dock {
     flex-direction: column;
-    right: 16px;
-    bottom: 16px;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
   }
 
   .contact-dock-toggle {
@@ -1190,17 +1208,19 @@ body.hero-info-open .floating-contact-dock {
   }
 
   .back-to-top {
-    right: 72px !important;
-    bottom: 18px !important;
-    width: 42px !important;
-    height: 42px !important;
+    right: calc(max(14px, env(safe-area-inset-right)) + 56px) !important;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 2px) !important;
+    width: 44px !important;
+    height: 44px !important;
   }
 
   .chatbot-container {
-    width: calc(100% - 24px) !important;
-    right: 12px !important;
-    bottom: 72px !important;
-    max-height: 70svh !important;
+    width: calc(100% - 20px) !important;
+    max-width: 420px !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px) !important;
+    height: min(500px, calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+    max-height: 70dvh !important;
   }
 }
 

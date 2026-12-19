@@ -477,7 +477,8 @@ function initHeroStudio() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    const mobileDprCap = window.matchMedia('(max-width: 767px)').matches ? 1.5 : 2;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, mobileDprCap));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -493,8 +494,15 @@ function initHeroStudio() {
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
-    // 3. Camera & Controls (telephoto 35deg FOV for crisp architectural framing)
-    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 60);
+    // 3. Camera & Controls (telephoto 35deg FOV on desktop, widened gracefully on narrow/portrait screens)
+    const initAspect = width / Math.max(1, height);
+    const computeResponsiveFov = (aspect) => {
+      if (aspect < 0.72) return 54;
+      if (aspect < 0.95) return 46;
+      if (aspect < 1.2) return 40;
+      return 35;
+    };
+    const camera = new THREE.PerspectiveCamera(computeResponsiveFov(initAspect), initAspect, 0.1, 60);
     camera.position.copy(CAMERA_PRESETS.overview.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -1246,8 +1254,12 @@ function initHeroStudio() {
     function handleResize() {
       const w = canvasWrap.clientWidth || 640;
       const h = canvasWrap.clientHeight || 480;
-      camera.aspect = w / h;
+      const aspect = w / Math.max(1, h);
+      camera.aspect = aspect;
+      camera.fov = computeResponsiveFov(aspect);
       camera.updateProjectionMatrix();
+      const dprCap = window.matchMedia('(max-width: 767px)').matches ? 1.5 : 2;
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(w, h);
     }
     onResizeFn = handleResize;

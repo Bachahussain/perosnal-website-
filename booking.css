@@ -1287,16 +1287,23 @@
 
 @media (max-width: 680px) {
     .booking-section {
-        padding: 72px 14px;
+        padding: 68px 14px;
+    }
+
+    .booking-header-row {
+        align-items: flex-start;
     }
 
     .booking-card {
         padding: 20px 16px;
+        border-radius: 16px;
     }
 
     .booking-stepper {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         row-gap: 12px;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
     }
 
     .booking-categories-grid,
@@ -1317,5 +1324,127 @@
     .booking-review-row {
         grid-template-columns: 1fr;
         gap: 2px;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form field focus */
+    .booking-input,
+    .booking-select,
+    .booking-textarea {
+        font-size: 16px;
+        min-height: 46px;
+    }
+
+    .booking-nav-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .booking-nav-footer .booking-btn-primary,
+    .booking-nav-footer .booking-btn-secondary,
+    .booking-nav-footer .booking-btn-danger {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .booking-confirmation-ref {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 10px;
+    }
+
+    .booking-ref-label {
+        border-right: none;
+        padding-right: 0;
+    }
+
+    .booking-ref-code {
+        font-size: 0.82rem;
+        word-break: break-all;
+    }
+
+    .admin-modal-overlay {
+        padding: 8px;
+    }
+
+    .admin-modal-dialog {
+        max-height: 94dvh;
+        border-radius: 16px;
+    }
+
+    .admin-modal-head {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+    }
+
+    .admin-modal-body {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .booking-section {
+        padding: 58px 10px;
+    }
+
+    .booking-card {
+        padding: 16px 12px;
+    }
+
+    .booking-calendar-wrap {
+        padding: 14px 10px;
+    }
+
+    .booking-cal-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .booking-cal-month {
+        font-size: 0.96rem;
+    }
+
+    .booking-cal-weekdays,
+    .booking-cal-days {
+        gap: 4px;
+    }
+
+    .booking-cal-weekdays span {
+        font-size: 0.68rem;
+    }
+
+    .booking-cal-day {
+        font-size: 0.82rem;
+        min-height: 36px;
+        border-radius: 8px;
+    }
+
+    .booking-slots-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 12px;
+    }
+
+    .booking-confirmation-summary {
+        padding: 14px 12px;
+    }
+
+    .booking-dynamic-box {
+        padding: 14px 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .booking-slots-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-cal-day {
+        font-size: 0.78rem;
+        min-height: 34px;
+    }
+
+    .booking-step-item {
+        font-size: 0.72rem;
     }
 }
