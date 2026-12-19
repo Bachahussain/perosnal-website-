@@ -44,13 +44,15 @@ const OperationType = {
     WRITE: 'write'
 };
 
-// Verified services grounded in CV (Advance QT, Freelance Web Dev, Amazon VA) & Portfolio
+// Verified services mapped to firestore.rules allowed category IDs.
+// Entries with `firestoreId` share an underlying allowed Firestore ID while keeping distinct UI options.
 const SERVICE_CATEGORIES = [
     {
         id: 'fullstack-web',
         group: 'Web & Software',
         title: 'Full-Stack Web Development',
         icon: 'fas fa-layer-group',
+        keywords: 'react nextjs node mongodb mysql firebase web app dashboard portal mvp',
         shortDesc: 'End-to-end web apps built with React, Next.js, Node.js, MongoDB, MySQL, and Firebase.',
         dynamicType: 'fullstack',
         options: [
@@ -65,10 +67,11 @@ const SERVICE_CATEGORIES = [
         group: 'Web & Software',
         title: 'Frontend Development',
         icon: 'fas fa-desktop',
-        shortDesc: 'Responsive interfaces with React, Next.js, JavaScript, Tailwind, Bootstrap, and Three.js.',
+        keywords: 'ui ux html css javascript react nextjs tailwind bootstrap responsive wordpress',
+        shortDesc: 'Responsive interfaces with React, Next.js, JavaScript, Tailwind, and Bootstrap.',
         options: [
             { title: 'Responsive Website UI', desc: 'Mobile-friendly pages designed for clarity and speed.' },
-            { title: 'Interactive 3D / WebGL Experience', desc: 'Three.js scenes and engaging visual product showcases.' },
+            { title: 'Landing Page Redesign', desc: 'Modern layouts focused on readability and mobile UX.' },
             { title: 'WordPress Customization', desc: 'Theme setup, layout improvements, and site updates.' },
             { title: 'UI Refinement & Audit', desc: 'Spacing, readability, navigation, and responsiveness fixes.' }
         ]
@@ -76,8 +79,9 @@ const SERVICE_CATEGORIES = [
     {
         id: 'backend-api',
         group: 'Web & Software',
-        title: 'Backend and API Development',
+        title: 'Backend & API Development',
         icon: 'fas fa-server',
+        keywords: 'api rest nodejs express database mongodb mysql firebase auth security server',
         shortDesc: 'Node.js, Express, REST APIs, authentication, SQL/MySQL, MongoDB, and Firebase setups.',
         options: [
             { title: 'REST API Design & Build', desc: 'Clean endpoints, validation, and third-party connections.' },
@@ -89,8 +93,9 @@ const SERVICE_CATEGORIES = [
     {
         id: 'ecommerce-dev',
         group: 'Web & Software',
-        title: 'E-commerce Website Development',
+        title: 'E-commerce Development',
         icon: 'fas fa-shopping-bag',
+        keywords: 'online store shop cart catalog checkout woocommerce ecommerce product',
         shortDesc: 'Online stores with product catalogs, carts, responsive layouts, and order flows.',
         options: [
             { title: 'New Online Store', desc: 'Custom storefront built with React/Node.js or WordPress.' },
@@ -102,8 +107,9 @@ const SERVICE_CATEGORIES = [
     {
         id: 'amazon-wholesale',
         group: 'Amazon & E-Commerce',
-        title: 'Amazon Wholesale Consultation',
+        title: 'Amazon Wholesale',
         icon: 'fas fa-boxes-stacked',
+        keywords: 'amazon fba wholesale helium 10 keepa jungle scout sourcing catalog seller',
         shortDesc: 'Guidance grounded in Amazon seller research, catalog checks, and Helium 10 / Keepa / Jungle Scout.',
         dynamicType: 'amazon-wholesale',
         options: [
@@ -116,8 +122,9 @@ const SERVICE_CATEGORIES = [
     {
         id: 'amazon-startup',
         group: 'Amazon & E-Commerce',
-        title: 'Amazon Business Startup Guidance',
+        title: 'Amazon Business Setup',
         icon: 'fas fa-rocket',
+        keywords: 'amazon launch startup seller account beginners fba product research keywords',
         shortDesc: 'Practical step-by-step orientation for new Amazon sellers based on VA & e-commerce work.',
         options: [
             { title: 'First-Time Seller Roadmap', desc: 'Understand key stages from research to launch.' },
@@ -127,16 +134,17 @@ const SERVICE_CATEGORIES = [
         ]
     },
     {
-        id: 'product-research',
-        group: 'Amazon & E-Commerce',
-        title: 'Product Research and Sourcing Consultation',
-        icon: 'fas fa-magnifying-glass-chart',
-        shortDesc: 'Keyword research, product research, and listing analysis using Helium 10, Jungle Scout, and Keepa.',
+        id: 'social-media-marketing',
+        group: 'Digital Marketing',
+        title: 'Social Media Marketing',
+        icon: 'fas fa-share-nodes',
+        keywords: 'social media facebook instagram content calendar branding engagement growth',
+        shortDesc: 'Social media account management, content strategy, posting workflows, and audience engagement.',
         options: [
-            { title: 'Product Opportunity Research', desc: 'Screen niches using demand and competition metrics.' },
-            { title: 'Keyword & Listing Research', desc: 'Identify search terms and optimize product copy.' },
-            { title: 'Competitor Gap Check', desc: 'Compare pricing, reviews, and listing strengths.' },
-            { title: 'Sourcing Prep Checklist', desc: 'Organize specs and criteria before contacting suppliers.' }
+            { title: 'Content Calendar Planning', desc: 'Consistent posting themes tailored to your audience.' },
+            { title: 'Profile & Bio Optimization', desc: 'Clear positioning, links, and calls to action.' },
+            { title: 'Facebook & Instagram Strategy', desc: 'Pair organic content with structured promotional planning.' },
+            { title: 'Reporting & Review Setup', desc: 'Track reach, clicks, and enquiries clearly.' }
         ]
     },
     {
@@ -144,78 +152,58 @@ const SERVICE_CATEGORIES = [
         group: 'Digital Marketing',
         title: 'Digital Marketing Consultation',
         icon: 'fas fa-bullhorn',
-        shortDesc: 'Campaign strategy across Google Ads, Meta Ads, Google Analytics, and Search Console.',
+        keywords: 'digital marketing online growth campaign ads analytics seo search console',
+        shortDesc: 'Campaign planning, brand development, online presence, and e-commerce growth solutions.',
         dynamicType: 'digital-marketing',
         options: [
-            { title: 'Google Ads Strategy', desc: 'Search campaign setup, targeting, and budget pacing.' },
-            { title: 'Meta Ads (Facebook & Instagram)', desc: 'Audience planning, creative direction, and lead goals.' },
-            { title: 'Analytics & Search Console Audit', desc: 'Track visits, enquiries, bookings, and top queries.' },
-            { title: 'Website Conversion Review', desc: 'Align landing pages with ads to generate enquiries.' }
-        ]
-    },
-    {
-        id: 'social-media-marketing',
-        group: 'Digital Marketing',
-        title: 'Social Media Marketing',
-        icon: 'fas fa-share-nodes',
-        shortDesc: 'Social media account management, content planning, posting workflows, and paid promos.',
-        options: [
-            { title: 'Content Calendar Planning', desc: 'Consistent posting themes tailored to your audience.' },
-            { title: 'Profile & Bio Optimization', desc: 'Clear positioning, links, and calls to action.' },
-            { title: 'Facebook & Instagram Growth', desc: 'Pair organic content with targeted paid boosts.' },
-            { title: 'Monthly Reporting Setup', desc: 'Track reach, clicks, and enquiries clearly.' }
+            { title: 'Digital Campaign Planning', desc: 'Map channels, goals, and realistic rollout stages.' },
+            { title: 'Social Media & Content Strategy', desc: 'Build cohesive messaging across active platforms.' },
+            { title: 'E-commerce Growth Review', desc: 'Align storefront pages, products, and online promotion.' },
+            { title: 'Website & Social Integration', desc: 'Connect traffic sources cleanly to enquiry flows.' }
         ]
     },
     {
         id: 'ai-agent-dev',
         group: 'AI & Automation',
-        title: 'AI Agent Development',
+        title: 'AI Agents & Automation',
         icon: 'fas fa-robot',
-        shortDesc: 'Custom web assistants and Gemini AI-powered agents connected to real app workflows.',
+        keywords: 'ai agent gemini automation chatbot workflow assistant integration api',
+        shortDesc: 'Custom web assistants, Gemini AI agents, and workflow automation connected to real app flows.',
         dynamicType: 'ai-agent',
         options: [
             { title: 'Website AI Assistant', desc: 'Interactive Q&A, lead capture, or guided support widget.' },
             { title: 'Task-Focused Gemini Agent', desc: 'Structured prompt flows using Google Gemini API.' },
-            { title: 'App & Tool Integration', desc: 'Connect AI outputs safely to forms, data, or APIs.' },
+            { title: 'Workflow & API Automation', desc: 'Automate intake summaries, notifications, and handoffs.' },
             { title: 'Prototype & Feasibility Call', desc: 'Scope capabilities, limits, and API usage cleanly.' }
         ]
     },
     {
-        id: 'ai-workflow-automation',
-        group: 'AI & Automation',
-        title: 'AI Workflow Automation',
-        icon: 'fas fa-gears',
-        shortDesc: 'Streamline repetitive web, content, and enquiry tasks with Gemini AI and custom scripts.',
+        id: '3d-web-dev',
+        firestoreId: 'frontend-dev',
+        group: 'Web & Software',
+        title: '3D Web Development',
+        icon: 'fas fa-cube',
+        keywords: '3d webgl threejs interactive animation portfolio showcase studio',
+        shortDesc: 'Interactive Three.js scenes, spatial camera motion, and 3D product/portfolio showcases.',
+        defaultFocus: 'Interactive 3D / WebGL Experience',
         options: [
-            { title: 'Lead & Enquiry Routing', desc: 'Automate intake summaries and email notifications.' },
-            { title: 'Content & Listing Draft Flows', desc: 'Speed up repeatable writing with human review steps.' },
-            { title: 'API & Webhook Automation', desc: 'Connect web forms, databases, and notification tools.' },
-            { title: 'Workflow Bottleneck Audit', desc: 'Find manual tasks worth automating first.' }
-        ]
-    },
-    {
-        id: 'ai-integration',
-        group: 'AI & Automation',
-        title: 'AI Integration Consultation',
-        icon: 'fas fa-brain',
-        shortDesc: 'Add practical Google Gemini AI capabilities into existing React, Node.js, or web apps.',
-        options: [
-            { title: 'Gemini API Integration Plan', desc: 'Server-side route setup and prompt safety practices.' },
-            { title: 'Smart Search & Summaries', desc: 'Add helpful AI features without cluttering UX.' },
-            { title: 'Existing App Enhancement', desc: 'Evaluate where AI adds measurable user value.' },
-            { title: 'Cost & Security Guidance', desc: 'Protect API keys and manage request limits.' }
+            { title: 'Interactive 3D / WebGL Experience', desc: 'Three.js scenes and engaging visual product showcases.' },
+            { title: '3D Hero / Portfolio Studio', desc: 'Lightweight WebGL focal scenes with mobile fallbacks.' },
+            { title: 'Product Viewer Integration', desc: 'Orbit controls, lighting, and responsive canvas framing.' },
+            { title: '3D Performance Optimization', desc: 'Improve frame rates and mobile responsiveness.' }
         ]
     },
     {
         id: 'general-consultation',
         group: 'Advisory',
-        title: 'General Business and Technology Consultation',
+        title: 'General Consultation',
         icon: 'fas fa-compass',
+        keywords: 'general advice business technology roadmap planning second opinion strategy',
         shortDesc: 'Broad planning across websites, online stores, digital marketing, e-commerce, and AI tools.',
         options: [
             { title: 'Website & Growth Roadmap', desc: 'Decide what to build and promote first.' },
             { title: 'Tech Stack Selection', desc: 'Pick practical tools for your budget and goals.' },
-            { title: 'Multi-Channel Strategy', desc: 'Connect web, social media, ads, and e-commerce.' },
+            { title: 'Multi-Channel Strategy', desc: 'Connect web, social media, and e-commerce.' },
             { title: 'Project Second Opinion', desc: 'Review a current site, quote, or technical plan.' }
         ]
     }
@@ -298,23 +286,75 @@ const BUDGET_RANGES = [
     '$2,500+'
 ];
 
-const MEETING_TYPES = [
-    'Google Meet Video Call',
-    'WhatsApp Voice / Video Call',
-    'Zoom Video Call',
-    'Email Async Consultation'
+const MEETING_OPTIONS = [
+    {
+        value: 'Google Meet Video Call',
+        label: 'Google Meet',
+        badge: 'Video Call',
+        icon: 'fas fa-video',
+        desc: 'Live screen-sharing video call with a calendar invite link.'
+    },
+    {
+        value: 'Zoom Video Call',
+        label: 'Zoom',
+        badge: 'Video Call',
+        icon: 'fas fa-laptop-code',
+        desc: 'Scheduled Zoom meeting ideal for walkthroughs and demos.'
+    },
+    {
+        value: 'WhatsApp Voice / Video Call',
+        label: 'Phone Call',
+        badge: 'Voice / WhatsApp',
+        icon: 'fas fa-phone-volume',
+        desc: 'Direct phone or WhatsApp voice/video call for quick talks.'
+    },
+    {
+        value: 'Email Async Consultation',
+        label: 'Email Consultation',
+        badge: 'Async Written',
+        icon: 'fas fa-envelope-open-text',
+        desc: 'Written recommendations and action plan sent straight to your inbox.'
+    }
+];
+
+const MEETING_TYPES = MEETING_OPTIONS.map((m) => m.value);
+
+const COUNTRY_OPTIONS = [
+    'Pakistan',
+    'Afghanistan',
+    'United Arab Emirates',
+    'Saudi Arabia',
+    'United Kingdom',
+    'United States',
+    'Canada',
+    'Germany',
+    'Australia',
+    'Qatar',
+    'Kuwait',
+    'Oman',
+    'Bahrain',
+    'Turkey',
+    'Malaysia',
+    'India',
+    'Netherlands',
+    'France',
+    'Sweden',
+    'Norway',
+    'Italy',
+    'Spain',
+    'Singapore',
+    'New Zealand',
+    'Ireland',
+    'Other'
 ];
 
 const STEP_LABELS = [
     'Service',
-    'Options',
-    'Register',
-    'Date',
-    'Time Slot',
+    'Meeting',
+    'Calendar',
+    'Details',
     'Confirm'
 ];
-
-const GROUP_FILTERS = ['All', 'Web & Software', 'Amazon & E-Commerce', 'Digital Marketing', 'AI & Automation', 'Advisory'];
 
 let db = null;
 let auth = null;
@@ -325,19 +365,13 @@ let currentUser = null;
 let isCurrentUserAdmin = false;
 let authReady = false;
 const slotCache = new Map();
+let activeDropdownCloseFn = null;
 
 const state = {
     step: 1,
-    activeGroup: 'All',
     categoryId: '',
     selectedOptions: [],
-    fullName: '',
-    email: '',
-    companyName: '',
-    description: '',
-    budgetRange: '',
-    meetingType: MEETING_TYPES[0],
-    categoryDetails: {},
+    meetingType: MEETING_OPTIONS[0].value,
     date: '',
     timeSlot: '',
     slotHhmm: '',
@@ -347,6 +381,17 @@ const state = {
     bookedHhmm: new Set(),
     loadingSlots: false,
     slotError: '',
+    fullName: '',
+    email: '',
+    country: '',
+    phone: '',
+    companyName: '',
+    budgetRange: '',
+    description: '',
+    additionalRequirements: '',
+    categoryDetails: {},
+    showCategoryExtras: false,
+    fieldErrors: {},
     error: '',
     submitting: false,
     confirmation: null,
@@ -384,6 +429,10 @@ function getSelectedCategory() {
     return SERVICE_CATEGORIES.find((c) => c.id === state.categoryId) || null;
 }
 
+function getMeetingOption(value) {
+    return MEETING_OPTIONS.find((m) => m.value === value) || MEETING_OPTIONS[0];
+}
+
 function toDateStr(year, monthIndex, day) {
     return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
@@ -402,6 +451,61 @@ function formatReadableDate(dateStr) {
         month: 'long',
         day: 'numeric'
     });
+}
+
+function formatShortDate(dateStr) {
+    if (!dateStr) return 'Not selected';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+}
+
+// Converts PKT (UTC+5, no DST) slot time into the visitor's detected timezone
+function formatLocalTimeForSlot(dateStr, hhmm, visitorTz) {
+    if (!dateStr || !hhmm || !visitorTz) return '';
+    if (visitorTz === 'Asia/Karachi') return '';
+    try {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const hh = Number(hhmm.slice(0, 2));
+        const mm = Number(hhmm.slice(2, 4));
+        const utcDate = new Date(Date.UTC(y, m - 1, d, hh - 5, mm, 0));
+        const localTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: visitorTz,
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        }).format(utcDate);
+        const localDay = new Intl.DateTimeFormat('en-CA', {
+            timeZone: visitorTz,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).format(utcDate);
+        const dayHint = localDay > dateStr ? ' (+1 day)' : localDay < dateStr ? ' (-1 day)' : '';
+        const tzShort = new Intl.DateTimeFormat('en-US', {
+            timeZone: visitorTz,
+            timeZoneName: 'short'
+        }).formatToParts(utcDate).find((p) => p.type === 'timeZoneName')?.value || '';
+        return `≈ ${localTime}${tzShort ? ' ' + tzShort : ''}${dayHint}`;
+    } catch (_err) {
+        return '';
+    }
+}
+
+function buildCompositeDescription() {
+    const base = state.description.trim();
+    const extras = [];
+    if (state.country.trim()) extras.push(`Country: ${state.country.trim()}`);
+    if (state.phone.trim()) extras.push(`Phone / WhatsApp: ${state.phone.trim()}`);
+    if (state.additionalRequirements.trim()) extras.push(`Additional Requirements: ${state.additionalRequirements.trim()}`);
+    if (!extras.length) return base.slice(0, 2000);
+    const suffix = `\n\n--- Client Info ---\n${extras.join('\n')}`;
+    const maxBase = Math.max(10, 2000 - suffix.length);
+    return (base.slice(0, maxBase) + suffix).slice(0, 2000);
 }
 
 function formatTimestamp(ts) {
@@ -574,7 +678,7 @@ async function fetchBookedSlotsForDate(dateStr, { force = false, silent = false 
         }
     } finally {
         if (!silent) state.loadingSlots = false;
-        if (state.step === 5 && state.date === dateStr) renderBookingCard();
+        if (state.step === 3 && state.date === dateStr) renderBookingCard();
     }
 }
 
@@ -590,58 +694,86 @@ function sanitizeCategoryDetails(category) {
     return out;
 }
 
-function validateStep(stepNum) {
-    if (stepNum === 1 && !getSelectedCategory()) {
-        return 'Please select a service category to continue.';
+function validateStep(stepNum, { collectFieldErrors = false } = {}) {
+    if (collectFieldErrors) state.fieldErrors = {};
+    if (stepNum === 1) {
+        if (!getSelectedCategory()) return 'Please select a service from the dropdown to continue.';
+        if (!state.selectedOptions.length) {
+            const cat = getSelectedCategory();
+            if (cat?.options?.[0]) state.selectedOptions = [cat.defaultFocus || cat.options[0].title];
+        }
     }
-    if (stepNum === 2 && !state.selectedOptions.length) {
-        return 'Please select at least one consultation focus option.';
+    if (stepNum === 2) {
+        if (!MEETING_TYPES.includes(state.meetingType)) return 'Please choose your preferred meeting format.';
     }
     if (stepNum === 3) {
-        const name = state.fullName.trim();
-        const email = state.email.trim();
-        const desc = state.description.trim();
-        if (name.length < 2 || name.length > 120) return 'Please enter your full name (2–120 characters).';
-        if (!EMAIL_REGEX.test(email) || email.length > 160) return 'Please enter a valid email address so we can send your confirmation.';
-        if (desc.length < 10 || desc.length > 2000) return 'Please share a brief project or business description (at least 10 characters).';
-        if (!MEETING_TYPES.includes(state.meetingType)) return 'Please choose a preferred meeting type.';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date)) return 'Please pick an available date from the calendar.';
+        if (state.date < todayStr()) return 'Please choose today or a future date.';
+        if (!state.slotHhmm || !state.timeSlot) return 'Please select an available time slot for your chosen date.';
+        if (state.bookedHhmm.has(state.slotHhmm)) return 'That time slot is already booked. Please choose another.';
     }
     if (stepNum === 4) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date)) return 'Please pick a date from the calendar.';
-        if (state.date < todayStr()) return 'Please choose today or a future date.';
-    }
-    if (stepNum === 5) {
-        if (!state.slotHhmm || !state.timeSlot) return 'Please select an available time slot.';
-        if (state.bookedHhmm.has(state.slotHhmm)) return 'That time slot is already booked. Please choose another.';
+        const errs = {};
+        const name = state.fullName.trim();
+        const email = state.email.trim();
+        const country = state.country.trim();
+        const desc = state.description.trim();
+        const phone = state.phone.trim();
+
+        if (name.length < 2 || name.length > 120) errs.fullName = 'Enter your full name (2–120 characters).';
+        if (!EMAIL_REGEX.test(email) || email.length > 160) errs.email = 'Enter a valid email address for your confirmation.';
+        if (country.length < 2 || country.length > 80) errs.country = 'Select or enter your country.';
+        if (phone && !/^[+\d\s()\-]{6,24}$/.test(phone)) errs.phone = 'Enter a valid phone number or leave blank.';
+        if (desc.length < 10 || desc.length > 1500) errs.description = 'Describe your project or goals (at least 10 characters).';
+
+        if (collectFieldErrors) state.fieldErrors = errs;
+        const firstMsg = Object.values(errs)[0];
+        if (firstMsg) return firstMsg;
     }
     return '';
 }
 
-function goToStep(target) {
+function goToStep(target, { skipScroll = false } = {}) {
+    if (activeDropdownCloseFn) {
+        activeDropdownCloseFn();
+        activeDropdownCloseFn = null;
+    }
     state.error = '';
     if (target > state.step) {
         for (let s = state.step; s < target; s++) {
-            const err = validateStep(s);
+            const err = validateStep(s, { collectFieldErrors: s === 4 });
             if (err) {
                 state.error = err;
-                renderBookingCard();
+                state.step = s;
+                renderBookingCard({ animate: false });
                 return;
             }
         }
     }
+    state.fieldErrors = {};
     state.step = target;
-    renderBookingCard();
-    if (target === 5 && state.date) {
+    renderBookingCard({ animate: true });
+    if (target === 3 && state.date) {
         fetchBookedSlotsForDate(state.date);
+    }
+    if (!skipScroll) {
+        const card = document.getElementById('bookingCardRoot');
+        if (card) {
+            const rect = card.getBoundingClientRect();
+            if (rect.top < 0 || rect.top > window.innerHeight * 0.45) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
     }
 }
 
-// Structured plain-text receipt (shared by EmailJS, Copy, WhatsApp, mailto)
+// Structured plain-text receipt (shared by Email, Copy, WhatsApp, mailto, .ics)
 function buildPlainBookingReceipt(bookingId, payload) {
     const options = (payload.consultationOptions || []).join(', ');
     const dynLines = Object.entries(payload.categoryDetails || {})
         .map(([k, v]) => `- ${FIELD_LABELS[k] || k}: ${v}`)
         .join('\n');
+    const meetingMeta = getMeetingOption(payload.meetingType);
 
     return [
         `CONSULTATION BOOKING CONFIRMATION`,
@@ -652,19 +784,23 @@ function buildPlainBookingReceipt(bookingId, payload) {
         `CLIENT DETAILS`,
         `Name: ${payload.fullName}`,
         `Email: ${payload.email}`,
+        payload.country ? `Country: ${payload.country}` : '',
+        payload.phone ? `Phone / WhatsApp: ${payload.phone}` : '',
         `Company: ${payload.companyName || 'Not provided'}`,
         ``,
         `BOOKING SLOT DETAILS`,
-        `Service Category: ${payload.serviceCategoryTitle}`,
+        `Service: ${payload.serviceCategoryTitle}`,
         `Consultation Focus: ${options}`,
+        `Meeting Preference: ${meetingMeta.label} (${payload.meetingType})`,
         `Date: ${formatReadableDate(payload.date)} (${payload.date})`,
         `Time Slot: ${payload.timeSlot}`,
+        payload.localTimeLabel ? `Visitor Local Time: ${payload.localTimeLabel}` : '',
         `Visitor Timezone: ${payload.timezone}`,
-        `Meeting Type: ${payload.meetingType}`,
         `Budget Range: ${payload.budgetRange || 'Not specified'}`,
         ``,
         `PROJECT / BUSINESS BRIEF`,
-        payload.description,
+        payload.rawDescription || payload.description,
+        payload.additionalRequirements ? `\nADDITIONAL REQUIREMENTS\n${payload.additionalRequirements}` : '',
         dynLines ? `\nCATEGORY-SPECIFIC DETAILS\n${dynLines}` : '',
         ``,
         `----------------------------------------`,
@@ -677,6 +813,7 @@ function buildHtmlBookingReceipt(bookingId, payload) {
     const dynRows = Object.entries(payload.categoryDetails || {})
         .map(([k, v]) => `<tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">${escapeHtml(FIELD_LABELS[k] || k)}</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(v)}</td></tr>`)
         .join('');
+    const meetingMeta = getMeetingOption(payload.meetingType);
 
     return `
 <div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
@@ -689,16 +826,19 @@ function buildHtmlBookingReceipt(bookingId, payload) {
     <table style="width:100%;border-collapse:collapse;font-size:14px;">
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Client Name</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(payload.fullName)}</strong></td></tr>
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Client Email</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.email)}</td></tr>
+      ${payload.country ? `<tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Country</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.country)}</td></tr>` : ''}
+      ${payload.phone ? `<tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Phone / WhatsApp</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.phone)}</td></tr>` : ''}
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Company</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.companyName || 'Not provided')}</td></tr>
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Date</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(formatReadableDate(payload.date))}</strong></td></tr>
-      <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Time Slot</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(payload.timeSlot)}</strong></td></tr>
-      <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Meeting Type</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.meetingType)}</td></tr>
+      <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Time Slot</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(payload.timeSlot)}</strong>${payload.localTimeLabel ? ` (${escapeHtml(payload.localTimeLabel)})` : ''}</td></tr>
+      <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Meeting Preference</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(meetingMeta.label)}</td></tr>
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Consultation Focus</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml((payload.consultationOptions || []).join(', '))}</td></tr>
       <tr><td style="padding:8px 12px;color:#64748b;border-bottom:1px solid #e2e8f0;">Budget Range</td><td style="padding:8px 12px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${escapeHtml(payload.budgetRange || 'Not specified')}</td></tr>
       ${dynRows}
     </table>
     <div style="margin-top:16px;padding:12px 14px;background:#f8fafc;border-radius:8px;font-size:13px;color:#334155;">
-      <strong>Project / Business Brief:</strong><br>${escapeHtml(payload.description).replace(/\n/g, '<br>')}
+      <strong>Project / Business Brief:</strong><br>${escapeHtml(payload.rawDescription || payload.description).replace(/\n/g, '<br>')}
+      ${payload.additionalRequirements ? `<br><br><strong>Additional Requirements:</strong><br>${escapeHtml(payload.additionalRequirements).replace(/\n/g, '<br>')}` : ''}
     </div>
   </div>
 </div>`.trim();
@@ -880,12 +1020,12 @@ function downloadCalendarInvite(c) {
 
 async function submitBooking() {
     state.error = '';
-    for (let s = 1; s <= 5; s++) {
-        const err = validateStep(s);
+    for (let s = 1; s <= 4; s++) {
+        const err = validateStep(s, { collectFieldErrors: s === 4 });
         if (err) {
             state.error = err;
             state.step = s;
-            renderBookingCard();
+            renderBookingCard({ animate: false });
             return;
         }
     }
@@ -893,7 +1033,7 @@ async function submitBooking() {
     await ensureFirebase();
     if (!firebaseReady || !db) {
         state.error = 'The booking database is not connected right now, so your appointment has NOT been saved. Please refresh and try again.';
-        renderBookingCard();
+        renderBookingCard({ animate: false });
         return;
     }
 
@@ -901,15 +1041,23 @@ async function submitBooking() {
     const bookingId = generateId('bk', state.date);
     const slotHhmm = state.slotHhmm;
     const slotKey = `${state.date}__${slotHhmm}`;
+    const localTimeLabel = formatLocalTimeForSlot(state.date, slotHhmm, state.timezone);
+    const rawDescription = state.description.trim();
+    const compositeDescription = buildCompositeDescription();
+    const firestoreCategoryId = category.firestoreId || category.id;
+    const safeOptions = (state.selectedOptions.length ? state.selectedOptions : [category.defaultFocus || category.options[0].title])
+        .slice(0, 8)
+        .map((o) => o.slice(0, 120));
 
+    // Strict firestore.rules hasOnly([...]) compatible payload
     const bookingData = {
-        serviceCategoryId: category.id,
+        serviceCategoryId: firestoreCategoryId,
         serviceCategoryTitle: category.title.slice(0, 100),
-        consultationOptions: state.selectedOptions.slice(0, 8).map((o) => o.slice(0, 120)),
+        consultationOptions: safeOptions,
         fullName: state.fullName.trim().slice(0, 120),
         email: state.email.trim().slice(0, 160),
         companyName: state.companyName.trim().slice(0, 120),
-        description: state.description.trim().slice(0, 2000),
+        description: compositeDescription,
         budgetRange: state.budgetRange.trim().slice(0, 80),
         meetingType: state.meetingType,
         categoryDetails: sanitizeCategoryDetails(category),
@@ -934,7 +1082,7 @@ async function submitBooking() {
     };
 
     state.submitting = true;
-    renderBookingCard();
+    renderBookingCard({ animate: false });
 
     try {
         const batch = writeBatch(db);
@@ -948,11 +1096,11 @@ async function submitBooking() {
         if (msg.includes('permission') || msg.includes('already exists')) {
             state.error = 'That time slot may have just been booked. Please select another open slot.';
             await fetchBookedSlotsForDate(state.date, { force: true });
-            state.step = 5;
+            state.step = 3;
         } else {
             state.error = 'Could not save your booking right now, so your slot is NOT confirmed yet. Please check your connection and try again.';
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
         return;
     }
 
@@ -961,9 +1109,17 @@ async function submitBooking() {
     cachedSet.add(slotHhmm);
     slotCache.set(state.date, cachedSet);
 
-    const plainReceipt = buildPlainBookingReceipt(bookingId, bookingData);
+    const receiptPayload = {
+        ...bookingData,
+        country: state.country.trim(),
+        phone: state.phone.trim(),
+        rawDescription,
+        additionalRequirements: state.additionalRequirements.trim(),
+        localTimeLabel
+    };
+    const plainReceipt = buildPlainBookingReceipt(bookingId, receiptPayload);
 
-    // Show confirmation screen INSTANTLY without blocking on EmailJS
+    // Show confirmation screen INSTANTLY without blocking on SMTP/EmailJS
     state.submitting = false;
     state.copyNotice = '';
     state.confirmation = {
@@ -973,27 +1129,31 @@ async function submitBooking() {
         consultationOptions: bookingData.consultationOptions,
         fullName: bookingData.fullName,
         email: bookingData.email,
+        country: receiptPayload.country,
+        phone: receiptPayload.phone,
         companyName: bookingData.companyName,
         date: bookingData.date,
         timeSlot: bookingData.timeSlot,
+        localTimeLabel,
         timezone: bookingData.timezone,
         meetingType: bookingData.meetingType,
         budgetRange: bookingData.budgetRange,
-        description: bookingData.description,
+        description: rawDescription,
+        additionalRequirements: receiptPayload.additionalRequirements,
         categoryDetails: bookingData.categoryDetails,
         plainReceipt,
         emailState: 'pending',
-        emailMessage: 'Sending structured confirmation email...'
+        emailMessage: 'Sending confirmation email with calendar invite...'
     };
-    renderBookingCard();
+    renderBookingCard({ animate: true });
 
     // Dispatch emails asynchronously (Gmail SMTP first, EmailJS fallback)
-    dispatchBookingEmails(bookingId, bookingData, slotHhmm).then((res) => {
+    dispatchBookingEmails(bookingId, receiptPayload, slotHhmm).then((res) => {
         if (!state.confirmation || state.confirmation.bookingId !== bookingId) return;
         if (res.ok) {
             state.confirmation.emailState = 'sent';
             if (res.provider === 'brevo' || res.provider === 'gmail_smtp' || res.provider === 'server_email') {
-                state.confirmation.emailMessage = `Branded confirmation email with calendar invite (.ics) sent to ${bookingData.email}.`;
+                state.confirmation.emailMessage = `Confirmation email with calendar invite (.ics) sent to ${bookingData.email}.`;
             } else {
                 state.confirmation.emailMessage = EMAILJS_CUSTOMER_TEMPLATE_ID && res.customerSent
                     ? `Confirmation email sent to ${bookingData.email} and Bacha Hussain.`
@@ -1003,7 +1163,7 @@ async function submitBooking() {
             state.confirmation.emailState = 'warning';
             state.confirmation.emailMessage = 'Your booking IS confirmed and your slot is reserved, though automatic email could not be delivered right now. Use the buttons below to save your calendar invite or receipt.';
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
     });
 }
 
@@ -1011,38 +1171,52 @@ function resetBookingWizard() {
     state.step = 1;
     state.categoryId = '';
     state.selectedOptions = [];
-    state.fullName = '';
-    state.email = '';
-    state.companyName = '';
-    state.description = '';
-    state.budgetRange = '';
-    state.meetingType = MEETING_TYPES[0];
-    state.categoryDetails = {};
+    state.meetingType = MEETING_OPTIONS[0].value;
     state.date = '';
     state.timeSlot = '';
     state.slotHhmm = '';
     state.bookedHhmm = new Set();
     state.slotError = '';
+    state.fullName = '';
+    state.email = '';
+    state.country = '';
+    state.phone = '';
+    state.companyName = '';
+    state.budgetRange = '';
+    state.description = '';
+    state.additionalRequirements = '';
+    state.categoryDetails = {};
+    state.showCategoryExtras = false;
+    state.fieldErrors = {};
     state.error = '';
     state.copyNotice = '';
     state.confirmation = null;
-    renderBookingCard();
+    renderBookingCard({ animate: true });
 }
 
 // -------------------------------------------------------------------
-// Rendering: 6-Step Booking Flow
+// Rendering: 5-Step Premium Dropdown Booking Experience
 // -------------------------------------------------------------------
 function renderStepper() {
+    const wrap = el('div', 'booking-stepper-wrap');
+    const track = el('div', 'booking-progress-track');
+    const fill = el('div', 'booking-progress-fill');
+    const pct = ((state.step - 1) / (STEP_LABELS.length - 1)) * 100;
+    fill.style.width = `${pct}%`;
+    track.appendChild(fill);
+
     const nav = el('div', 'booking-stepper');
     nav.setAttribute('role', 'tablist');
-    nav.setAttribute('aria-label', 'Booking steps');
+    nav.setAttribute('aria-label', 'Booking progress');
 
     STEP_LABELS.forEach((label, idx) => {
         const num = idx + 1;
         const btn = el('button', 'booking-step-item');
         btn.type = 'button';
+        btn.setAttribute('role', 'tab');
         const isActive = num === state.step;
         const isComplete = num < state.step;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         if (isActive) btn.classList.add('is-active');
         if (isComplete) {
             btn.classList.add('is-complete', 'is-reachable');
@@ -1054,238 +1228,396 @@ function renderStepper() {
         btn.append(badge, el('span', 'booking-step-label', label));
         nav.appendChild(btn);
     });
-    return nav;
+
+    const stepMeta = el('div', 'booking-stepper-meta');
+    stepMeta.append(
+        el('span', 'booking-step-counter', `Step ${state.step} of ${STEP_LABELS.length}`),
+        el('span', 'booking-step-current-name', STEP_LABELS[state.step - 1])
+    );
+
+    wrap.append(stepMeta, track, nav);
+    return wrap;
+}
+
+// Reusable animated searchable dropdown (handles keyboard nav, outside click, smooth transition)
+function createSearchableDropdown({
+    id,
+    placeholder,
+    searchPlaceholder,
+    items,
+    selectedValue,
+    allowCustom = false,
+    onSelect,
+    renderTriggerContent,
+    renderItemContent,
+    matchItem
+}) {
+    const root = el('div', 'bk-dropdown');
+    root.id = id;
+
+    const trigger = el('button', 'bk-dropdown-trigger');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const triggerInner = el('div', 'bk-dropdown-value');
+    const chevron = el('span', 'bk-dropdown-chevron');
+    chevron.appendChild(el('i', 'fas fa-chevron-down'));
+    trigger.append(triggerInner, chevron);
+
+    const panel = el('div', 'bk-dropdown-panel');
+    panel.setAttribute('role', 'listbox');
+
+    const searchWrap = el('div', 'bk-dropdown-search-wrap');
+    const searchIcon = el('i', 'fas fa-search bk-dropdown-search-icon');
+    const searchInput = el('input', 'bk-dropdown-search');
+    searchInput.type = 'text';
+    searchInput.placeholder = searchPlaceholder || 'Type to search...';
+    searchInput.autocomplete = 'off';
+    const clearSearchBtn = el('button', 'bk-dropdown-clear', '');
+    clearSearchBtn.type = 'button';
+    clearSearchBtn.setAttribute('aria-label', 'Clear search');
+    clearSearchBtn.appendChild(el('i', 'fas fa-times'));
+    clearSearchBtn.style.display = 'none';
+    searchWrap.append(searchIcon, searchInput, clearSearchBtn);
+
+    const listEl = el('div', 'bk-dropdown-list');
+    panel.append(searchWrap, listEl);
+    root.append(trigger, panel);
+
+    let isOpen = false;
+    let activeIdx = -1;
+    let visibleItems = [...items];
+
+    function updateTrigger() {
+        triggerInner.textContent = '';
+        const selected = items.find((item) => item.value === selectedValue) || (selectedValue && allowCustom ? { value: selectedValue, label: selectedValue } : null);
+        if (selected) {
+            trigger.classList.add('has-value');
+            triggerInner.appendChild(renderTriggerContent(selected));
+        } else {
+            trigger.classList.remove('has-value');
+            triggerInner.appendChild(el('span', 'bk-dropdown-placeholder', placeholder));
+        }
+    }
+
+    function close() {
+        if (!isOpen) return;
+        isOpen = false;
+        root.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        activeIdx = -1;
+        if (activeDropdownCloseFn === close) activeDropdownCloseFn = null;
+    }
+
+    function open() {
+        if (activeDropdownCloseFn && activeDropdownCloseFn !== close) activeDropdownCloseFn();
+        isOpen = true;
+        root.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        activeDropdownCloseFn = close;
+        renderList(searchInput.value);
+        setTimeout(() => {
+            try { searchInput.focus({ preventScroll: true }); } catch (_e) { searchInput.focus(); }
+        }, 40);
+    }
+
+    function pick(val) {
+        selectedValue = val;
+        updateTrigger();
+        close();
+        if (typeof onSelect === 'function') onSelect(val);
+    }
+
+    function highlightActive() {
+        const nodes = listEl.querySelectorAll('.bk-dropdown-option');
+        nodes.forEach((n, i) => {
+            n.classList.toggle('is-focused', i === activeIdx);
+            if (i === activeIdx) n.scrollIntoView({ block: 'nearest' });
+        });
+    }
+
+    function renderList(rawQuery) {
+        const q = String(rawQuery || '').trim().toLowerCase();
+        clearSearchBtn.style.display = q ? 'inline-flex' : 'none';
+        listEl.textContent = '';
+        visibleItems = items.filter((item) => !q || matchItem(item, q));
+        activeIdx = -1;
+
+        if (!visibleItems.length) {
+            if (allowCustom && q.length >= 2) {
+                const customOpt = el('button', 'bk-dropdown-option');
+                customOpt.type = 'button';
+                customOpt.append(el('span', '', `Use "${rawQuery.trim()}"`), el('i', 'fas fa-plus bk-opt-check'));
+                customOpt.addEventListener('click', () => pick(rawQuery.trim()));
+                listEl.appendChild(customOpt);
+            } else {
+                listEl.appendChild(el('div', 'bk-dropdown-empty', 'No matching options found.'));
+            }
+            return;
+        }
+
+        visibleItems.forEach((item) => {
+            const btn = el('button', 'bk-dropdown-option');
+            btn.type = 'button';
+            btn.setAttribute('role', 'option');
+            const isSel = item.value === selectedValue;
+            btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+            if (isSel) btn.classList.add('is-selected');
+            btn.appendChild(renderItemContent(item, isSel));
+            btn.addEventListener('click', () => pick(item.value));
+            listEl.appendChild(btn);
+        });
+    }
+
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen) close();
+        else open();
+    });
+
+    panel.addEventListener('click', (e) => e.stopPropagation());
+
+    searchInput.addEventListener('input', (e) => renderList(e.target.value));
+    clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        renderList('');
+        searchInput.focus();
+    });
+
+    function onKeyDown(e) {
+        if (!isOpen) {
+            if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+                if (document.activeElement === trigger) {
+                    e.preventDefault();
+                    open();
+                }
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+            trigger.focus();
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!visibleItems.length) return;
+            activeIdx = (activeIdx + 1) % visibleItems.length;
+            highlightActive();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!visibleItems.length) return;
+            activeIdx = activeIdx <= 0 ? visibleItems.length - 1 : activeIdx - 1;
+            highlightActive();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (activeIdx >= 0 && visibleItems[activeIdx]) {
+                pick(visibleItems[activeIdx].value);
+            } else if (visibleItems.length === 1) {
+                pick(visibleItems[0].value);
+            } else if (allowCustom && searchInput.value.trim().length >= 2) {
+                pick(searchInput.value.trim());
+            }
+        }
+    }
+
+    trigger.addEventListener('keydown', onKeyDown);
+    searchInput.addEventListener('keydown', onKeyDown);
+
+    updateTrigger();
+    renderList('');
+
+    return { root, close, open };
 }
 
 function renderStep1(wrap) {
     const head = el('div', 'booking-panel-head');
     head.append(
-        el('h3', '', 'Step 1: Select a Service Category'),
-        el('p', '', 'Choose the consultation area that matches your project or business goal.')
+        el('span', 'booking-step-kicker', 'Step 1 · Service Selection'),
+        el('h3', '', 'What can I help you build or grow?'),
+        el('p', '', 'Search and pick a service from the menu below to tailor your consultation.')
     );
     wrap.appendChild(head);
 
-    const tabs = el('div', 'booking-group-tabs');
-    GROUP_FILTERS.forEach((grp) => {
-        const b = el('button', 'booking-group-tab', grp);
-        b.type = 'button';
-        if (state.activeGroup === grp) b.classList.add('is-active');
-        b.addEventListener('click', () => {
-            state.activeGroup = grp;
-            renderBookingCard();
-        });
-        tabs.appendChild(b);
+    const dropdownItems = SERVICE_CATEGORIES.map((cat) => ({
+        value: cat.id,
+        label: cat.title,
+        group: cat.group,
+        icon: cat.icon,
+        desc: cat.shortDesc,
+        keywords: cat.keywords || ''
+    }));
+
+    const serviceField = el('div', 'booking-field booking-service-field');
+    const lbl = el('label', '', 'Select Service ');
+    lbl.appendChild(el('span', 'booking-req', '*'));
+    serviceField.appendChild(lbl);
+
+    const dd = createSearchableDropdown({
+        id: 'serviceSearchDropdown',
+        placeholder: 'Search or select a service...',
+        searchPlaceholder: 'Search services (e.g. Full-Stack, Amazon, Social Media, 3D)...',
+        items: dropdownItems,
+        selectedValue: state.categoryId,
+        onSelect: (val) => {
+            const nextCat = SERVICE_CATEGORIES.find((c) => c.id === val);
+            if (state.categoryId !== val) {
+                state.categoryId = val;
+                state.selectedOptions = nextCat ? [nextCat.defaultFocus || nextCat.options[0].title] : [];
+                state.categoryDetails = {};
+                state.showCategoryExtras = false;
+            }
+            state.error = '';
+            renderBookingCard({ animate: false });
+        },
+        matchItem: (item, q) =>
+            item.label.toLowerCase().includes(q) ||
+            item.group.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.keywords.toLowerCase().includes(q),
+        renderTriggerContent: (item) => {
+            const row = el('div', 'bk-trigger-service');
+            const ic = el('span', 'bk-service-ic');
+            ic.appendChild(el('i', item.icon));
+            const txt = el('div', 'bk-trigger-text');
+            txt.append(el('strong', '', item.label), el('span', '', item.group));
+            row.append(ic, txt);
+            return row;
+        },
+        renderItemContent: (item, isSel) => {
+            const row = el('div', 'bk-option-service');
+            const ic = el('span', 'bk-service-ic');
+            ic.appendChild(el('i', item.icon));
+            const txt = el('div', 'bk-option-service-text');
+            const top = el('div', 'bk-option-service-top');
+            top.append(el('strong', '', item.label), el('span', 'bk-option-tag', item.group));
+            txt.append(top, el('small', '', item.desc));
+            row.append(ic, txt);
+            if (isSel) row.appendChild(el('i', 'fas fa-check bk-opt-check'));
+            return row;
+        }
     });
-    wrap.appendChild(tabs);
 
-    const grid = el('div', 'booking-categories-grid');
-    SERVICE_CATEGORIES
-        .filter((cat) => state.activeGroup === 'All' || cat.group === state.activeGroup)
-        .forEach((cat) => {
-            const card = el('button', 'booking-cat-card');
-            card.type = 'button';
-            if (state.categoryId === cat.id) card.classList.add('is-selected');
+    serviceField.appendChild(dd.root);
+    wrap.appendChild(serviceField);
 
-            const top = el('div', 'booking-cat-top');
-            const iconBox = el('span', 'booking-cat-icon');
-            iconBox.appendChild(el('i', cat.icon));
-            top.append(iconBox, el('span', 'booking-cat-group', cat.group));
+    const selectedCat = getSelectedCategory();
+    if (selectedCat) {
+        const preview = el('div', 'bk-service-preview');
+        const pHead = el('div', 'bk-service-preview-head');
+        const pIcon = el('span', 'bk-service-ic is-lg');
+        pIcon.appendChild(el('i', selectedCat.icon));
+        const pInfo = el('div', 'bk-service-preview-copy');
+        pInfo.append(
+            el('span', 'bk-preview-group', selectedCat.group),
+            el('h4', '', selectedCat.title),
+            el('p', '', selectedCat.shortDesc)
+        );
+        pHead.append(pIcon, pInfo);
+        preview.appendChild(pHead);
 
-            card.append(
-                top,
-                el('span', 'booking-cat-title', cat.title),
-                el('span', 'booking-cat-desc', cat.shortDesc)
-            );
-            card.addEventListener('click', () => {
-                if (state.categoryId !== cat.id) {
-                    state.categoryId = cat.id;
-                    state.selectedOptions = [];
-                    state.categoryDetails = {};
+        const focusWrap = el('div', 'bk-focus-section');
+        focusWrap.appendChild(el('span', 'bk-focus-label', 'Optional: pick specific focus topics (up to 4)'));
+        const chips = el('div', 'bk-focus-chips');
+        selectedCat.options.forEach((opt) => {
+            const active = state.selectedOptions.includes(opt.title);
+            const chip = el('button', 'bk-focus-chip' + (active ? ' is-active' : ''));
+            chip.type = 'button';
+            chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+            chip.append(el('i', active ? 'fas fa-check' : 'fas fa-plus'), ' ', opt.title);
+            chip.addEventListener('click', () => {
+                if (active) {
+                    if (state.selectedOptions.length > 1) {
+                        state.selectedOptions = state.selectedOptions.filter((t) => t !== opt.title);
+                    }
+                } else if (state.selectedOptions.length < 4) {
+                    state.selectedOptions = [...state.selectedOptions, opt.title];
                 }
-                state.error = '';
-                renderBookingCard();
+                renderBookingCard({ animate: false });
             });
-            grid.appendChild(card);
+            chips.appendChild(chip);
         });
-    wrap.appendChild(grid);
+        focusWrap.appendChild(chips);
+        preview.appendChild(focusWrap);
+        wrap.appendChild(preview);
+    } else {
+        const quickWrap = el('div', 'bk-quick-picks');
+        quickWrap.appendChild(el('span', 'bk-focus-label', 'Popular consultations'));
+        const quickRow = el('div', 'bk-focus-chips');
+        ['fullstack-web', 'amazon-wholesale', 'social-media-marketing', 'ai-agent-dev', '3d-web-dev'].forEach((id) => {
+            const cat = SERVICE_CATEGORIES.find((c) => c.id === id);
+            if (!cat) return;
+            const btn = el('button', 'bk-quick-chip');
+            btn.type = 'button';
+            btn.append(el('i', cat.icon), ' ', cat.title);
+            btn.addEventListener('click', () => {
+                state.categoryId = cat.id;
+                state.selectedOptions = [cat.defaultFocus || cat.options[0].title];
+                state.categoryDetails = {};
+                state.error = '';
+                renderBookingCard({ animate: false });
+            });
+            quickRow.appendChild(btn);
+        });
+        quickWrap.appendChild(quickRow);
+        wrap.appendChild(quickWrap);
+    }
 }
 
 function renderStep2(wrap) {
-    const category = getSelectedCategory();
+    const selectedCat = getSelectedCategory();
     const head = el('div', 'booking-panel-head');
     head.append(
-        el('h3', '', 'Step 2: Choose Consultation Focus'),
-        el('p', '', 'Select one or more topics you want to cover during the session.')
+        el('span', 'booking-step-kicker', 'Step 2 · Meeting Preference'),
+        el('h3', '', 'How would you like to connect?'),
+        el('p', '', `Choose your preferred format for ${selectedCat ? selectedCat.title : 'this consultation'}.`)
     );
     wrap.appendChild(head);
-    if (!category) return;
 
-    const banner = el('div', 'booking-selected-banner');
-    const txt = el('span');
-    txt.append('Selected service: ', el('strong', '', category.title));
-    const changeBtn = el('button', 'booking-btn-secondary', 'Change');
-    changeBtn.type = 'button';
-    changeBtn.style.padding = '6px 12px';
-    changeBtn.style.fontSize = '0.8rem';
-    changeBtn.addEventListener('click', () => goToStep(1));
-    banner.append(txt, changeBtn);
-    wrap.appendChild(banner);
-
-    const grid = el('div', 'booking-options-grid');
-    category.options.forEach((opt) => {
-        const selected = state.selectedOptions.includes(opt.title);
-        const card = el('button', 'booking-option-card');
+    const grid = el('div', 'bk-meeting-grid');
+    MEETING_OPTIONS.forEach((opt) => {
+        const isSel = state.meetingType === opt.value;
+        const card = el('button', 'bk-meeting-card' + (isSel ? ' is-selected' : ''));
         card.type = 'button';
-        if (selected) card.classList.add('is-selected');
+        card.setAttribute('aria-pressed', isSel ? 'true' : 'false');
 
-        const chk = el('span', 'booking-option-check');
-        chk.appendChild(el('i', 'fas fa-check'));
-        const info = el('div', 'booking-option-text');
-        info.append(el('strong', '', opt.title), el('span', '', opt.desc));
-        card.append(chk, info);
+        const top = el('div', 'bk-meeting-top');
+        const ic = el('span', 'bk-meeting-icon');
+        ic.appendChild(el('i', opt.icon));
+        const radio = el('span', 'bk-meeting-radio');
+        if (isSel) radio.appendChild(el('i', 'fas fa-check'));
+        top.append(ic, radio);
+
+        const body = el('div', 'bk-meeting-copy');
+        body.append(
+            el('div', 'bk-meeting-title-row', opt.label),
+            el('span', 'bk-meeting-badge', opt.badge),
+            el('p', '', opt.desc)
+        );
+        card.append(top, body);
+
         card.addEventListener('click', () => {
-            if (state.selectedOptions.includes(opt.title)) {
-                state.selectedOptions = state.selectedOptions.filter((x) => x !== opt.title);
-            } else if (state.selectedOptions.length < 8) {
-                state.selectedOptions = [...state.selectedOptions, opt.title];
-            }
+            state.meetingType = opt.value;
             state.error = '';
-            renderBookingCard();
+            renderBookingCard({ animate: false });
         });
         grid.appendChild(card);
     });
     wrap.appendChild(grid);
 }
 
-function makeField(labelText, required, control, isFull) {
-    const f = el('div', 'booking-field' + (isFull ? ' is-full' : ''));
-    const lbl = el('label');
-    lbl.append(labelText, ' ');
-    lbl.append(el('span', required ? 'booking-req' : 'booking-opt', required ? '*' : '(optional)'));
-    f.append(lbl, control);
-    return f;
-}
-
 function renderStep3(wrap) {
-    const category = getSelectedCategory();
     const head = el('div', 'booking-panel-head');
     head.append(
-        el('h3', '', 'Step 3: Client Registration & Project Details'),
-        el('p', '', 'Register your name and email address so your booking receipt and slot details are tied to your consultation.')
+        el('span', 'booking-step-kicker', 'Step 3 · Date & Time'),
+        el('h3', '', 'Pick an available date & time slot'),
+        el('p', '', 'Availability syncs live with Firestore to prevent double bookings. Sundays are closed.')
     );
     wrap.appendChild(head);
 
-    const grid = el('div', 'booking-form-grid');
+    const layout = el('div', 'bk-schedule-grid');
 
-    const nameInput = el('input', 'booking-input');
-    nameInput.type = 'text';
-    nameInput.maxLength = 120;
-    nameInput.autocomplete = 'name';
-    nameInput.placeholder = 'Your full name';
-    nameInput.value = state.fullName;
-    nameInput.addEventListener('input', (e) => { state.fullName = e.target.value; });
-    grid.appendChild(makeField('Full Name', true, nameInput, false));
-
-    const emailInput = el('input', 'booking-input');
-    emailInput.type = 'email';
-    emailInput.maxLength = 160;
-    emailInput.autocomplete = 'email';
-    emailInput.placeholder = 'you@example.com';
-    emailInput.value = state.email;
-    emailInput.addEventListener('input', (e) => { state.email = e.target.value; });
-    grid.appendChild(makeField('Email Address (for confirmation)', true, emailInput, false));
-
-    const companyInput = el('input', 'booking-input');
-    companyInput.type = 'text';
-    companyInput.maxLength = 120;
-    companyInput.autocomplete = 'organization';
-    companyInput.placeholder = 'Company, store, or brand name';
-    companyInput.value = state.companyName;
-    companyInput.addEventListener('input', (e) => { state.companyName = e.target.value; });
-    grid.appendChild(makeField('Company Name', false, companyInput, false));
-
-    const budgetSelect = el('select', 'booking-select');
-    BUDGET_RANGES.forEach((b) => {
-        const opt = el('option', '', b || 'Select a budget range (optional)');
-        opt.value = b;
-        if (state.budgetRange === b) opt.selected = true;
-        budgetSelect.appendChild(opt);
-    });
-    budgetSelect.addEventListener('change', (e) => { state.budgetRange = e.target.value; });
-    grid.appendChild(makeField('Budget Range', false, budgetSelect, false));
-
-    const meetingSelect = el('select', 'booking-select');
-    MEETING_TYPES.forEach((m) => {
-        const opt = el('option', '', m);
-        opt.value = m;
-        if (state.meetingType === m) opt.selected = true;
-        meetingSelect.appendChild(opt);
-    });
-    meetingSelect.addEventListener('change', (e) => { state.meetingType = e.target.value; });
-    grid.appendChild(makeField('Preferred Meeting Type', true, meetingSelect, true));
-
-    const descInput = el('textarea', 'booking-textarea');
-    descInput.maxLength = 2000;
-    descInput.placeholder = 'Briefly describe your project, challenge, or goals (at least 10 characters)...';
-    descInput.value = state.description;
-    descInput.addEventListener('input', (e) => { state.description = e.target.value; });
-    grid.appendChild(makeField('Project or Business Description', true, descInput, true));
-
-    wrap.appendChild(grid);
-
-    const dynKey = category?.dynamicType;
-    if (dynKey && DYNAMIC_FIELD_CONFIG[dynKey]) {
-        const cfg = DYNAMIC_FIELD_CONFIG[dynKey];
-        const dynBox = el('div', 'booking-dynamic-box');
-        dynBox.append(
-            el('h4', 'booking-dynamic-title', cfg.heading),
-            el('p', 'booking-dynamic-hint', cfg.hint)
-        );
-        const dynGrid = el('div', 'booking-form-grid');
-        cfg.fields.forEach((f) => {
-            let control;
-            if (f.type === 'textarea') {
-                control = el('textarea', 'booking-textarea');
-                control.maxLength = f.maxLength;
-                control.placeholder = f.placeholder || '';
-                control.value = state.categoryDetails[f.key] || '';
-                control.addEventListener('input', (e) => { state.categoryDetails[f.key] = e.target.value; });
-            } else if (f.type === 'select') {
-                control = el('select', 'booking-select');
-                f.options.forEach((o) => {
-                    const opt = el('option', '', o || 'Select current stage');
-                    opt.value = o;
-                    if ((state.categoryDetails[f.key] || '') === o) opt.selected = true;
-                    control.appendChild(opt);
-                });
-                control.addEventListener('change', (e) => { state.categoryDetails[f.key] = e.target.value; });
-            } else {
-                control = el('input', 'booking-input');
-                control.type = 'text';
-                control.maxLength = f.maxLength;
-                control.placeholder = f.placeholder || '';
-                control.value = state.categoryDetails[f.key] || '';
-                control.addEventListener('input', (e) => { state.categoryDetails[f.key] = e.target.value; });
-            }
-            dynGrid.appendChild(makeField(f.label, false, control, f.type === 'textarea'));
-        });
-        dynBox.appendChild(dynGrid);
-        wrap.appendChild(dynBox);
-    }
-
-    const privacy = el('p', 'booking-privacy-note');
-    privacy.append(el('i', 'fas fa-shield-halved'), ' No password or payment info required—only essential consultation details are saved.');
-    wrap.appendChild(privacy);
-}
-
-function renderStep4(wrap) {
-    const head = el('div', 'booking-panel-head');
-    head.append(
-        el('h3', '', 'Step 4: Select a Consultation Date'),
-        el('p', '', 'Pick any upcoming date. Available time slots load instantly as soon as you choose a date.')
-    );
-    wrap.appendChild(head);
-
+    // Left panel: Interactive Calendar
     const cal = el('div', 'booking-calendar-wrap');
     const nav = el('div', 'booking-cal-nav');
 
@@ -1304,7 +1636,7 @@ function renderStep4(wrap) {
         } else {
             state.calMonth -= 1;
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
     });
 
     const monthName = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('en-US', {
@@ -1323,7 +1655,7 @@ function renderStep4(wrap) {
         } else {
             state.calMonth += 1;
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
     });
 
     nav.append(prevBtn, el('span', 'booking-cal-month', monthName), nextBtn);
@@ -1351,16 +1683,18 @@ function renderStep4(wrap) {
         btn.disabled = isPast || isSun;
         if (dStr === today) btn.classList.add('is-today');
         if (dStr === state.date) btn.classList.add('is-selected');
+        btn.setAttribute('aria-label', `${formatReadableDate(dStr)}${isSun ? ' (Closed)' : isPast ? ' (Past)' : ''}`);
         btn.addEventListener('click', () => {
             if (state.date !== dStr) {
                 state.date = dStr;
                 state.slotHhmm = '';
                 state.timeSlot = '';
-                // Pre-fetch silently so Step 5 renders instantly!
-                fetchBookedSlotsForDate(dStr, { silent: true });
+                state.error = '';
+                fetchBookedSlotsForDate(dStr);
+                return;
             }
             state.error = '';
-            renderBookingCard();
+            renderBookingCard({ animate: false });
         });
         daysGrid.appendChild(btn);
     }
@@ -1368,66 +1702,311 @@ function renderStep4(wrap) {
     cal.appendChild(daysGrid);
 
     const legend = el('div', 'booking-cal-legend');
-    legend.append(
-        el('span', '', state.date ? `Selected: ${formatReadableDate(state.date)}` : 'Sundays are closed for consultations'),
+    const l1 = el('span', 'bk-legend-item');
+    l1.append(el('span', 'bk-legend-dot is-today'), 'Today');
+    const l2 = el('span', 'bk-legend-item');
+    l2.append(el('span', 'bk-legend-dot is-sel'), 'Selected');
+    const l3 = el('span', 'bk-legend-item');
+    l3.append(el('span', 'bk-legend-dot is-off'), 'Unavailable');
+    legend.append(l1, l2, l3);
+    cal.appendChild(legend);
+
+    // Right panel: Live Time Slots
+    const slotPanel = el('div', 'bk-slots-panel');
+    const tzBar = el('div', 'bk-tz-bar');
+    tzBar.append(
+        el('i', 'fas fa-globe'),
         el('span', '', `Your timezone: ${state.timezone}`)
     );
-    cal.appendChild(legend);
-    wrap.appendChild(cal);
+
+    if (!state.date) {
+        const empty = el('div', 'bk-slots-empty');
+        empty.append(
+            el('i', 'fas fa-calendar-day'),
+            el('h4', '', 'Select a date first'),
+            el('p', '', 'Available 45-minute consultation slots will appear here immediately.')
+        );
+        slotPanel.append(tzBar, empty);
+    } else {
+        const meta = el('div', 'booking-slots-meta');
+        const metaInfo = el('div', 'bk-meta-date');
+        metaInfo.append(
+            el('strong', '', formatShortDate(state.date)),
+            el('span', '', 'Base time: PKT (UTC+5)')
+        );
+        const refreshBtn = el('button', 'bk-refresh-btn');
+        refreshBtn.type = 'button';
+        refreshBtn.setAttribute('aria-label', 'Refresh live availability');
+        refreshBtn.append(el('i', `fas fa-rotate-right${state.loadingSlots ? ' fa-spin' : ''}`), ' Refresh');
+        refreshBtn.addEventListener('click', () => fetchBookedSlotsForDate(state.date, { force: true }));
+        meta.append(metaInfo, refreshBtn);
+
+        slotPanel.append(tzBar, meta);
+
+        if (state.slotError) {
+            const err = el('div', 'booking-alert is-error bk-slot-alert');
+            err.append(el('i', 'fas fa-circle-exclamation'), ` ${state.slotError}`);
+            slotPanel.appendChild(err);
+        }
+
+        const grid = el('div', 'booking-slots-grid');
+        let openCount = 0;
+        TIME_SLOTS.forEach((slot) => {
+            const taken = state.bookedHhmm.has(slot.hhmm);
+            if (!taken) openCount += 1;
+            const localHint = formatLocalTimeForSlot(state.date, slot.hhmm, state.timezone);
+            const btn = el('button', 'booking-slot-btn');
+            btn.type = 'button';
+            btn.disabled = taken;
+            if (state.slotHhmm === slot.hhmm && !taken) btn.classList.add('is-selected');
+            btn.append(
+                el('span', 'bk-slot-time', slot.label),
+                localHint ? el('span', 'bk-slot-local', localHint) : null,
+                el('small', '', taken ? 'Booked' : 'Available')
+            );
+            // Filter out null child safely
+            if (!localHint) {
+                btn.textContent = '';
+                btn.append(el('span', 'bk-slot-time', slot.label), el('small', '', taken ? 'Booked' : 'Available'));
+            }
+            btn.addEventListener('click', () => {
+                state.slotHhmm = slot.hhmm;
+                state.timeSlot = slot.label;
+                state.error = '';
+                renderBookingCard({ animate: false });
+            });
+            grid.appendChild(btn);
+        });
+        slotPanel.appendChild(grid);
+
+        const footText = state.loadingSlots
+            ? 'Checking live reservations...'
+            : `${openCount} of ${TIME_SLOTS.length} slots open for ${formatShortDate(state.date)}`;
+        slotPanel.appendChild(el('p', 'booking-step-hint', footText));
+    }
+
+    layout.append(cal, slotPanel);
+    wrap.appendChild(layout);
 }
 
-function renderStep5(wrap) {
+function makeField(labelText, required, control, { isFull = false, errorKey = '', hint = '' } = {}) {
+    const f = el('div', 'booking-field' + (isFull ? ' is-full' : '') + (errorKey && state.fieldErrors[errorKey] ? ' has-error' : ''));
+    const lbl = el('label');
+    lbl.append(labelText, ' ');
+    lbl.append(el('span', required ? 'booking-req' : 'booking-opt', required ? '*' : '(optional)'));
+    f.append(lbl, control);
+    if (errorKey && state.fieldErrors[errorKey]) {
+        const msg = el('span', 'bk-field-error');
+        msg.setAttribute('role', 'alert');
+        msg.append(el('i', 'fas fa-circle-exclamation'), ' ', state.fieldErrors[errorKey]);
+        f.appendChild(msg);
+    } else if (hint) {
+        f.appendChild(el('span', 'bk-field-hint', hint));
+    }
+    return f;
+}
+
+function clearFieldError(key, fieldEl) {
+    if (!state.fieldErrors[key]) return;
+    delete state.fieldErrors[key];
+    if (fieldEl) {
+        fieldEl.classList.remove('has-error');
+        const errNode = fieldEl.querySelector('.bk-field-error');
+        if (errNode) errNode.remove();
+    }
+}
+
+function renderStep4(wrap) {
+    const category = getSelectedCategory();
     const head = el('div', 'booking-panel-head');
     head.append(
-        el('h3', '', 'Step 5: Pick an Available Time Slot'),
-        el('p', '', 'Reserved slots are synced with Firestore to prevent double-booking.')
+        el('span', 'booking-step-kicker', 'Step 4 · Client Information'),
+        el('h3', '', 'Tell me about you & your project'),
+        el('p', '', 'Your confirmation and calendar invite will be sent to the email address you enter below.')
     );
     wrap.appendChild(head);
 
-    const meta = el('div', 'booking-slots-meta');
-    meta.append(
-        el('span', '', `Date: ${formatReadableDate(state.date)}`),
-        el('span', '', 'All slots shown in PKT (UTC+5)')
-    );
-    const refreshBtn = el('button', 'booking-btn-secondary', 'Refresh Slots');
-    refreshBtn.type = 'button';
-    refreshBtn.style.padding = '6px 12px';
-    refreshBtn.style.fontSize = '0.8rem';
-    refreshBtn.addEventListener('click', () => fetchBookedSlotsForDate(state.date, { force: true }));
-    meta.appendChild(refreshBtn);
-    wrap.appendChild(meta);
+    const grid = el('div', 'booking-form-grid');
 
-    if (state.slotError) {
-        const err = el('div', 'booking-alert is-error');
-        err.append(el('i', 'fas fa-circle-exclamation'), ` ${state.slotError}`);
-        wrap.appendChild(err);
-    }
-
-    // Show slots immediately using cached state (no blocking full-screen spinner)
-    const grid = el('div', 'booking-slots-grid');
-    TIME_SLOTS.forEach((slot) => {
-        const taken = state.bookedHhmm.has(slot.hhmm);
-        const btn = el('button', 'booking-slot-btn');
-        btn.type = 'button';
-        btn.disabled = taken;
-        if (state.slotHhmm === slot.hhmm && !taken) btn.classList.add('is-selected');
-        btn.append(
-            el('span', '', slot.label),
-            el('small', '', taken ? 'Booked' : 'Available')
-        );
-        btn.addEventListener('click', () => {
-            state.slotHhmm = slot.hhmm;
-            state.timeSlot = slot.label;
-            state.error = '';
-            renderBookingCard();
-        });
-        grid.appendChild(btn);
+    // Full Name
+    const nameInput = el('input', 'booking-input');
+    nameInput.type = 'text';
+    nameInput.maxLength = 120;
+    nameInput.autocomplete = 'name';
+    nameInput.placeholder = 'e.g. Muhammad Ali';
+    nameInput.value = state.fullName;
+    const nameField = makeField('Full Name', true, nameInput, { errorKey: 'fullName' });
+    nameInput.addEventListener('input', (e) => {
+        state.fullName = e.target.value;
+        clearFieldError('fullName', nameField);
     });
+    grid.appendChild(nameField);
+
+    // Email Address
+    const emailInput = el('input', 'booking-input');
+    emailInput.type = 'email';
+    emailInput.maxLength = 160;
+    emailInput.autocomplete = 'email';
+    emailInput.placeholder = 'you@example.com';
+    emailInput.value = state.email;
+    const emailField = makeField('Email Address', true, emailInput, { errorKey: 'email' });
+    emailInput.addEventListener('input', (e) => {
+        state.email = e.target.value;
+        clearFieldError('email', emailField);
+    });
+    grid.appendChild(emailField);
+
+    // Country (searchable dropdown)
+    const countryDd = createSearchableDropdown({
+        id: 'countrySearchDropdown',
+        placeholder: 'Select your country...',
+        searchPlaceholder: 'Search country or type your own...',
+        items: COUNTRY_OPTIONS.map((c) => ({ value: c, label: c })),
+        selectedValue: state.country,
+        allowCustom: true,
+        onSelect: (val) => {
+            state.country = val;
+            clearFieldError('country', countryField);
+        },
+        matchItem: (item, q) => item.label.toLowerCase().includes(q),
+        renderTriggerContent: (item) => el('span', 'bk-simple-selected', item.label),
+        renderItemContent: (item, isSel) => {
+            const row = el('div', 'bk-simple-opt');
+            row.appendChild(el('span', '', item.label));
+            if (isSel) row.appendChild(el('i', 'fas fa-check bk-opt-check'));
+            return row;
+        }
+    });
+    const countryField = makeField('Country', true, countryDd.root, { errorKey: 'country' });
+    grid.appendChild(countryField);
+
+    // Phone Number (optional)
+    const phoneInput = el('input', 'booking-input');
+    phoneInput.type = 'tel';
+    phoneInput.maxLength = 24;
+    phoneInput.autocomplete = 'tel';
+    phoneInput.placeholder = '+92 300 1234567';
+    phoneInput.value = state.phone;
+    const phoneField = makeField('Phone Number', false, phoneInput, { errorKey: 'phone', hint: 'Helpful for Phone / WhatsApp calls.' });
+    phoneInput.addEventListener('input', (e) => {
+        state.phone = e.target.value;
+        clearFieldError('phone', phoneField);
+    });
+    grid.appendChild(phoneField);
+
+    // Project Budget (optional custom dropdown)
+    const budgetItems = BUDGET_RANGES.filter(Boolean).map((b) => ({ value: b, label: b }));
+    const budgetDd = createSearchableDropdown({
+        id: 'budgetDropdown',
+        placeholder: 'Select estimated budget (optional)...',
+        searchPlaceholder: 'Filter budget ranges...',
+        items: budgetItems,
+        selectedValue: state.budgetRange,
+        onSelect: (val) => { state.budgetRange = val; },
+        matchItem: (item, q) => item.label.toLowerCase().includes(q),
+        renderTriggerContent: (item) => el('span', 'bk-simple-selected', item.label),
+        renderItemContent: (item, isSel) => {
+            const row = el('div', 'bk-simple-opt');
+            row.appendChild(el('span', '', item.label));
+            if (isSel) row.appendChild(el('i', 'fas fa-check bk-opt-check'));
+            return row;
+        }
+    });
+    grid.appendChild(makeField('Project Budget', false, budgetDd.root));
+
+    // Company / Brand (optional)
+    const companyInput = el('input', 'booking-input');
+    companyInput.type = 'text';
+    companyInput.maxLength = 120;
+    companyInput.autocomplete = 'organization';
+    companyInput.placeholder = 'Company, store, or brand name';
+    companyInput.value = state.companyName;
+    companyInput.addEventListener('input', (e) => { state.companyName = e.target.value; });
+    grid.appendChild(makeField('Company / Brand', false, companyInput));
+
+    // Project Description (required)
+    const descInput = el('textarea', 'booking-textarea');
+    descInput.maxLength = 1500;
+    descInput.placeholder = 'Briefly describe your project, goals, or questions (minimum 10 characters)...';
+    descInput.value = state.description;
+    const counter = el('span', 'bk-char-count', `${state.description.trim().length} / 1500`);
+    const descField = makeField('Project Description', true, descInput, { isFull: true, errorKey: 'description' });
+    descField.appendChild(counter);
+    descInput.addEventListener('input', (e) => {
+        state.description = e.target.value;
+        counter.textContent = `${state.description.trim().length} / 1500`;
+        clearFieldError('description', descField);
+    });
+    grid.appendChild(descField);
+
+    // Additional Requirements (optional)
+    const reqInput = el('textarea', 'booking-textarea bk-textarea-sm');
+    reqInput.maxLength = 400;
+    reqInput.placeholder = 'Links, timeline preferences, reference websites, or anything else to prepare...';
+    reqInput.value = state.additionalRequirements;
+    reqInput.addEventListener('input', (e) => { state.additionalRequirements = e.target.value; });
+    grid.appendChild(makeField('Additional Requirements', false, reqInput, { isFull: true }));
+
     wrap.appendChild(grid);
 
-    if (state.loadingSlots) {
-        wrap.appendChild(el('p', 'booking-step-hint', 'Syncing latest reservations in the background...'));
+    // Optional collapsible category-specific prompts (keeps form clean!)
+    const dynKey = category?.dynamicType;
+    if (dynKey && DYNAMIC_FIELD_CONFIG[dynKey]) {
+        const cfg = DYNAMIC_FIELD_CONFIG[dynKey];
+        const toggleWrap = el('div', 'bk-extras-wrap');
+        const toggleBtn = el('button', 'bk-extras-toggle' + (state.showCategoryExtras ? ' is-open' : ''));
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', state.showCategoryExtras ? 'true' : 'false');
+        toggleBtn.append(
+            el('span', '', `${cfg.heading} (optional)`),
+            el('i', 'fas fa-chevron-down')
+        );
+        toggleBtn.addEventListener('click', () => {
+            state.showCategoryExtras = !state.showCategoryExtras;
+            renderBookingCard({ animate: false });
+        });
+        toggleWrap.appendChild(toggleBtn);
+
+        if (state.showCategoryExtras) {
+            const dynBox = el('div', 'booking-dynamic-box');
+            dynBox.appendChild(el('p', 'booking-dynamic-hint', cfg.hint));
+            const dynGrid = el('div', 'booking-form-grid');
+            cfg.fields.forEach((f) => {
+                let control;
+                if (f.type === 'textarea') {
+                    control = el('textarea', 'booking-textarea bk-textarea-sm');
+                    control.maxLength = f.maxLength;
+                    control.placeholder = f.placeholder || '';
+                    control.value = state.categoryDetails[f.key] || '';
+                    control.addEventListener('input', (e) => { state.categoryDetails[f.key] = e.target.value; });
+                } else if (f.type === 'select') {
+                    control = el('select', 'booking-select');
+                    f.options.forEach((o) => {
+                        const opt = el('option', '', o || 'Select current stage');
+                        opt.value = o;
+                        if ((state.categoryDetails[f.key] || '') === o) opt.selected = true;
+                        control.appendChild(opt);
+                    });
+                    control.addEventListener('change', (e) => { state.categoryDetails[f.key] = e.target.value; });
+                } else {
+                    control = el('input', 'booking-input');
+                    control.type = 'text';
+                    control.maxLength = f.maxLength;
+                    control.placeholder = f.placeholder || '';
+                    control.value = state.categoryDetails[f.key] || '';
+                    control.addEventListener('input', (e) => { state.categoryDetails[f.key] = e.target.value; });
+                }
+                dynGrid.appendChild(makeField(f.label, false, control, { isFull: f.type === 'textarea' }));
+            });
+            dynBox.appendChild(dynGrid);
+            toggleWrap.appendChild(dynBox);
+        }
+        wrap.appendChild(toggleWrap);
     }
+
+    const privacy = el('p', 'booking-privacy-note');
+    privacy.append(el('i', 'fas fa-shield-halved'), ' No payment or password required—only details needed to prepare your consultation.');
+    wrap.appendChild(privacy);
 }
 
 function addReviewRow(dl, label, value) {
@@ -1436,42 +2015,75 @@ function addReviewRow(dl, label, value) {
     dl.appendChild(row);
 }
 
-function renderStep6(wrap) {
+function makeEditBtn(stepNum, label) {
+    const b = el('button', 'bk-edit-step-btn');
+    b.type = 'button';
+    b.append(el('i', 'fas fa-pen'), ` ${label}`);
+    b.addEventListener('click', () => goToStep(stepNum));
+    return b;
+}
+
+function renderStep5(wrap) {
     const category = getSelectedCategory();
+    const meetingMeta = getMeetingOption(state.meetingType);
+    const localTimeLabel = formatLocalTimeForSlot(state.date, state.slotHhmm, state.timezone);
+
     const head = el('div', 'booking-panel-head');
     head.append(
-        el('h3', '', 'Step 6: Review & Confirm Appointment'),
-        el('p', '', 'Confirm your booking below to lock your slot immediately and generate your complete confirmation receipt.')
+        el('span', 'booking-step-kicker', 'Step 5 · Review & Confirm'),
+        el('h3', '', 'Review your booking details'),
+        el('p', '', 'Check everything below and click Confirm Appointment to reserve your live slot and receive email confirmation.')
     );
     wrap.appendChild(head);
+
+    const heroStrip = el('div', 'bk-review-hero');
+    const heroLeft = el('div', 'bk-review-hero-main');
+    const ic = el('span', 'bk-service-ic is-lg');
+    ic.appendChild(el('i', category?.icon || 'fas fa-calendar-check'));
+    const hText = el('div');
+    hText.append(
+        el('span', 'bk-preview-group', meetingMeta.label),
+        el('h4', '', category?.title || ''),
+        el('p', '', `${formatReadableDate(state.date)} · ${state.timeSlot}${localTimeLabel ? ` (${localTimeLabel})` : ''}`)
+    );
+    heroLeft.append(ic, hText);
+    heroStrip.append(heroLeft, makeEditBtn(3, 'Change Time'));
+    wrap.appendChild(heroStrip);
 
     const grid = el('div', 'booking-review-grid');
 
     const block1 = el('div', 'booking-review-block');
-    block1.appendChild(el('h4', '', 'Service & Schedule'));
+    const b1Head = el('div', 'bk-review-block-head');
+    b1Head.append(el('h4', '', 'Service & Meeting'), makeEditBtn(1, 'Edit'));
     const dl1 = el('dl', 'booking-review-dl');
-    addReviewRow(dl1, 'Service Category', category?.title || '');
-    addReviewRow(dl1, 'Consultation Focus', state.selectedOptions.join(', '));
+    addReviewRow(dl1, 'Service', category?.title || '');
+    addReviewRow(dl1, 'Focus Topics', state.selectedOptions.join(', ') || category?.options?.[0]?.title || '');
+    addReviewRow(dl1, 'Meeting Type', `${meetingMeta.label} (${meetingMeta.badge})`);
     addReviewRow(dl1, 'Date', formatReadableDate(state.date));
-    addReviewRow(dl1, 'Time Slot', state.timeSlot);
-    addReviewRow(dl1, 'Meeting Type', state.meetingType);
-    block1.appendChild(dl1);
+    addReviewRow(dl1, 'Time Slot', `${state.timeSlot}${localTimeLabel ? ` · ${localTimeLabel}` : ''}`);
+    addReviewRow(dl1, 'Your Timezone', state.timezone);
+    block1.append(b1Head, dl1);
 
     const block2 = el('div', 'booking-review-block');
-    block2.appendChild(el('h4', '', 'Registered Client Details'));
+    const b2Head = el('div', 'bk-review-block-head');
+    b2Head.append(el('h4', '', 'Client Details'), makeEditBtn(4, 'Edit'));
     const dl2 = el('dl', 'booking-review-dl');
     addReviewRow(dl2, 'Full Name', state.fullName.trim());
     addReviewRow(dl2, 'Email', state.email.trim());
-    addReviewRow(dl2, 'Company', state.companyName.trim() || 'Not provided');
+    addReviewRow(dl2, 'Country', state.country.trim());
+    if (state.phone.trim()) addReviewRow(dl2, 'Phone / WhatsApp', state.phone.trim());
+    if (state.companyName.trim()) addReviewRow(dl2, 'Company', state.companyName.trim());
     addReviewRow(dl2, 'Budget Range', state.budgetRange || 'Not specified');
-    block2.appendChild(dl2);
+    block2.append(b2Head, dl2);
 
     const block3 = el('div', 'booking-review-block is-full');
-    block3.appendChild(el('h4', '', 'Project / Business Brief'));
+    const b3Head = el('div', 'bk-review-block-head');
+    b3Head.append(el('h4', '', 'Project Brief'), makeEditBtn(4, 'Edit'));
     const dl3 = el('dl', 'booking-review-dl');
     addReviewRow(dl3, 'Description', state.description.trim());
+    if (state.additionalRequirements.trim()) addReviewRow(dl3, 'Additional Notes', state.additionalRequirements.trim());
     Object.entries(sanitizeCategoryDetails(category)).forEach(([k, v]) => addReviewRow(dl3, FIELD_LABELS[k] || k, v));
-    block3.appendChild(dl3);
+    block3.append(b3Head, dl3);
 
     grid.append(block1, block2, block3);
     wrap.appendChild(grid);
@@ -1479,6 +2091,7 @@ function renderStep6(wrap) {
 
 function renderConfirmation(wrap) {
     const c = state.confirmation;
+    const meetingMeta = getMeetingOption(c.meetingType);
     const box = el('div', 'booking-confirmation-card');
     const icon = el('div', 'booking-confirmation-icon');
     icon.appendChild(el('i', 'fas fa-check'));
@@ -1498,13 +2111,13 @@ function renderConfirmation(wrap) {
         } catch (_err) {
             state.copyNotice = `Booking ID: ${c.bookingId}`;
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
     });
 
     box.append(
         icon,
-        el('h3', '', 'Booking Confirmed'),
-        el('p', '', 'Your consultation time slot is reserved. A summary of your booking is ready below.'),
+        el('h3', '', 'Appointment Confirmed'),
+        el('p', 'bk-confirm-sub', 'Your consultation slot is locked live in the schedule. Save or share your summary below.'),
         refBtn
     );
 
@@ -1521,15 +2134,18 @@ function renderConfirmation(wrap) {
     const dl = el('dl', 'booking-review-dl');
     addReviewRow(dl, 'Full Name', c.fullName);
     addReviewRow(dl, 'Email', c.email);
-    addReviewRow(dl, 'Company', c.companyName || 'Not provided');
-    addReviewRow(dl, 'Service Category', c.serviceCategoryTitle);
-    addReviewRow(dl, 'Consultation Focus', c.consultationOptions.join(', '));
+    if (c.country) addReviewRow(dl, 'Country', c.country);
+    if (c.phone) addReviewRow(dl, 'Phone / WhatsApp', c.phone);
+    if (c.companyName) addReviewRow(dl, 'Company', c.companyName);
+    addReviewRow(dl, 'Service', c.serviceCategoryTitle);
+    addReviewRow(dl, 'Focus Topics', c.consultationOptions.join(', '));
+    addReviewRow(dl, 'Meeting Type', `${meetingMeta.label} (${meetingMeta.badge})`);
     addReviewRow(dl, 'Date', formatReadableDate(c.date));
-    addReviewRow(dl, 'Time Slot', c.timeSlot);
+    addReviewRow(dl, 'Time Slot', `${c.timeSlot}${c.localTimeLabel ? ` · ${c.localTimeLabel}` : ''}`);
     addReviewRow(dl, 'Your Timezone', c.timezone);
-    addReviewRow(dl, 'Meeting Type', c.meetingType);
     addReviewRow(dl, 'Budget Range', c.budgetRange || 'Not specified');
     addReviewRow(dl, 'Description', c.description);
+    if (c.additionalRequirements) addReviewRow(dl, 'Additional Notes', c.additionalRequirements);
     Object.entries(c.categoryDetails || {}).forEach(([k, v]) => addReviewRow(dl, FIELD_LABELS[k] || k, v));
     summary.appendChild(dl);
     box.appendChild(summary);
@@ -1551,7 +2167,7 @@ function renderConfirmation(wrap) {
         } catch (_err) {
             state.copyNotice = 'Select and copy the summary above if clipboard access is blocked.';
         }
-        renderBookingCard();
+        renderBookingCard({ animate: false });
     });
 
     const waBtn = el('a', 'booking-btn-secondary');
@@ -1571,8 +2187,7 @@ function renderConfirmation(wrap) {
         box.appendChild(el('p', 'booking-step-hint', state.copyNotice));
     }
 
-    const newWrap = el('div', '');
-    newWrap.style.marginTop = '22px';
+    const newWrap = el('div', 'bk-new-booking-wrap');
     const newBtn = el('button', 'booking-btn-secondary', 'Book Another Consultation');
     newBtn.type = 'button';
     newBtn.addEventListener('click', resetBookingWizard);
@@ -1582,25 +2197,30 @@ function renderConfirmation(wrap) {
     wrap.appendChild(box);
 }
 
-function renderBookingCard() {
+function renderBookingCard({ animate = false } = {}) {
     const root = document.getElementById('bookingCardRoot');
     if (!root) return;
+    if (activeDropdownCloseFn) {
+        activeDropdownCloseFn();
+        activeDropdownCloseFn = null;
+    }
     root.textContent = '';
 
     if (state.confirmation) {
-        renderConfirmation(root);
+        const confirmWrap = el('div', animate ? 'booking-step-body is-entering' : 'booking-step-body');
+        renderConfirmation(confirmWrap);
+        root.appendChild(confirmWrap);
         return;
     }
 
     root.appendChild(renderStepper());
 
-    const body = el('div', 'booking-step-body');
+    const body = el('div', 'booking-step-body' + (animate ? ' is-entering' : ''));
     if (state.step === 1) renderStep1(body);
     else if (state.step === 2) renderStep2(body);
     else if (state.step === 3) renderStep3(body);
     else if (state.step === 4) renderStep4(body);
     else if (state.step === 5) renderStep5(body);
-    else if (state.step === 6) renderStep6(body);
     root.appendChild(body);
 
     if (state.error) {
@@ -1621,11 +2241,11 @@ function renderBookingCard() {
     nextBtn.type = 'button';
     nextBtn.disabled = state.submitting;
 
-    if (state.step < 6) {
-        nextBtn.append('Continue ', el('i', 'fas fa-arrow-right'));
+    if (state.step < 5) {
+        nextBtn.append(state.step === 4 ? 'Review Booking ' : 'Continue ', el('i', 'fas fa-arrow-right'));
         nextBtn.addEventListener('click', () => goToStep(state.step + 1));
     } else if (state.submitting) {
-        nextBtn.append(el('i', 'fas fa-circle-notch fa-spin'), ' Reserving Slot...');
+        nextBtn.append(el('i', 'fas fa-circle-notch fa-spin'), ' Confirming Slot...');
     } else {
         nextBtn.append(el('i', 'fas fa-calendar-check'), ' Confirm Appointment');
         nextBtn.addEventListener('click', submitBooking);
@@ -2047,10 +2667,14 @@ function renderAdminModalBody() {
     const allCatOpt = el('option', '', 'All Service Categories');
     allCatOpt.value = 'all';
     catSelect.appendChild(allCatOpt);
+    const seenAdminCats = new Set();
     SERVICE_CATEGORIES.forEach((cat) => {
-        const o = el('option', '', cat.title);
-        o.value = cat.id;
-        if (state.adminCategoryFilter === cat.id) o.selected = true;
+        const val = cat.firestoreId || cat.id;
+        if (seenAdminCats.has(val)) return;
+        seenAdminCats.add(val);
+        const o = el('option', '', cat.firestoreId ? 'Frontend / 3D Web Development' : cat.title);
+        o.value = val;
+        if (state.adminCategoryFilter === val) o.selected = true;
         catSelect.appendChild(o);
     });
     catSelect.addEventListener('change', (e) => {
@@ -2240,8 +2864,20 @@ function wireEvents() {
     document.getElementById('bookingAdminBackdrop')?.addEventListener('click', closeAdminModal);
     document.getElementById('adminSignOutBtn')?.addEventListener('click', handleAdminSignOut);
 
+    document.addEventListener('click', () => {
+        if (activeDropdownCloseFn) {
+            activeDropdownCloseFn();
+            activeDropdownCloseFn = null;
+        }
+    });
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            if (activeDropdownCloseFn) {
+                activeDropdownCloseFn();
+                activeDropdownCloseFn = null;
+                return;
+            }
             const modal = document.getElementById('bookingAdminModal');
             if (modal && modal.classList.contains('is-open')) closeAdminModal();
         }
@@ -2253,12 +2889,11 @@ function applyBookingQueryPreset() {
         const params = new URLSearchParams(window.location.search);
         const requestedId = (params.get('book') || '').trim();
         if (!requestedId) return;
-        const matched = SERVICE_CATEGORIES.find((c) => c.id === requestedId);
+        const matched = SERVICE_CATEGORIES.find((c) => c.id === requestedId || c.firestoreId === requestedId);
         if (!matched) return;
-        state.activeGroup = matched.group || 'All';
         state.categoryId = matched.id;
-        state.selectedOptions = [];
-        state.step = 2;
+        state.selectedOptions = [matched.defaultFocus || matched.options[0].title];
+        state.step = 1;
         if (window.location.hash === '#booking') {
             setTimeout(() => {
                 document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
