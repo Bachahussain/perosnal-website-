@@ -357,6 +357,7 @@ const state = {
     adminLoading: false,
     adminError: '',
     adminEmailRelayWarning: '',
+    smtpConfigured: false,
     adminCategoryFilter: 'all',
     adminStatusFilter: 'all',
     adminSearch: ''
@@ -490,11 +491,23 @@ function ensureFirebase() {
     return firebaseInitPromise;
 }
 
-function generateId(prefix) {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 24)}`;
+function generateId(prefix, dateStr) {
+    const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')
+        ? dateStr.replace(/-/g, '')
+        : todayStr().replace(/-/g, '');
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(4);
+        crypto.getRandomValues(bytes);
+        code = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+    } else {
+        for (let i = 0; i < 4; i++) {
+            code += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
     }
-    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    const label = prefix === 'bk' ? 'BH' : prefix.toUpperCase();
+    return `${label}-${cleanDate}-${code}`;
 }
 
 // Instant cache-first fetch with silent background refresh
@@ -715,12 +728,62 @@ function sendEmailWithTimeout(templateId, params, timeoutMs = 7000) {
     ]);
 }
 
-async function dispatchBookingEmails(bookingId, payload) {
+async function postJsonWithTimeout(url, payload, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return { ok: false, code: data.code || `HTTP_${res.status}`, error: data.error || '' };
+        return data;
+    } catch (_err) {
+        return { ok: false, code: 'NETWORK_ERROR' };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function dispatchBookingEmails(bookingId, payload, slotHhmm) {
+    const readableDate = formatReadableDate(payload.date);
+    const labeledDetails = {};
+    Object.entries(payload.categoryDetails || {}).forEach(([k, v]) => {
+        labeledDetails[FIELD_LABELS[k] || k] = v;
+    });
+
+    // 1. Prefer free Gmail SMTP backend (branded HTML + .ics attachment, ZERO EmailJS branding)
+    const smtpRes = await postJsonWithTimeout('/api/send-booking-email', {
+        bookingId,
+        fullName: payload.fullName,
+        email: payload.email,
+        companyName: payload.companyName,
+        serviceCategoryTitle: payload.serviceCategoryTitle,
+        consultationOptions: payload.consultationOptions,
+        description: payload.description,
+        date: payload.date,
+        slotHhmm,
+        timeSlot: payload.timeSlot,
+        readableDate,
+        timezone: payload.timezone,
+        meetingType: payload.meetingType,
+        budgetRange: payload.budgetRange,
+        categoryDetails: labeledDetails
+    });
+
+    if (smtpRes.ok) {
+        return { ok: true, provider: smtpRes.provider || 'server_email', customerSent: true };
+    }
+
+    // 2. Automatic fallback to EmailJS if Gmail SMTP secrets are not configured yet
     const plain = buildPlainBookingReceipt(bookingId, payload);
     const html = buildHtmlBookingReceipt(bookingId, payload);
     const options = (payload.consultationOptions || []).join(', ');
-    const dynText = Object.entries(payload.categoryDetails || {})
-        .map(([k, v]) => `${FIELD_LABELS[k] || k}: ${v}`)
+    const dynText = Object.entries(labeledDetails)
+        .map(([k, v]) => `${k}: ${v}`)
         .join('\n');
 
     const params = {
@@ -736,7 +799,7 @@ async function dispatchBookingEmails(bookingId, payload) {
         booking_id: bookingId,
         service_category: payload.serviceCategoryTitle,
         consultation_options: options,
-        booking_date: formatReadableDate(payload.date),
+        booking_date: readableDate,
         booking_time: payload.timeSlot,
         timezone: payload.timezone,
         meeting_type: payload.meetingType,
@@ -755,10 +818,24 @@ async function dispatchBookingEmails(bookingId, payload) {
     const customerSent = Boolean(custRes && custRes.ok);
 
     if (adminRes.code === 'GMAIL_RECONNECT_REQUIRED' || custRes?.code === 'GMAIL_RECONNECT_REQUIRED') {
-        state.adminEmailRelayWarning = 'EmailJS returned 412 (Gmail_API: Invalid grant). Reconnect your Gmail account (service_o4o2gtq) at dashboard.emailjs.com/admin.';
+        state.adminEmailRelayWarning = 'EmailJS returned 412 (Gmail_API: Invalid grant). Set GMAIL_USER and GMAIL_APP_PASSWORD in Secrets for free unbranded Gmail SMTP.';
     }
 
-    return { ...adminRes, customerSent };
+    return { ...adminRes, provider: 'emailjs', customerSent };
+}
+
+async function dispatchContactEmail(contactPayload) {
+    const smtpRes = await postJsonWithTimeout('/api/send-contact-email', contactPayload);
+    if (smtpRes.ok) return { ok: true, provider: 'gmail_smtp' };
+    return sendEmailWithTimeout(EMAILJS_ADMIN_TEMPLATE_ID, {
+        user_name: contactPayload.fullName,
+        user_email: contactPayload.email,
+        reply_to: contactPayload.email,
+        to_email: contactPayload.email,
+        title: contactPayload.subject,
+        message: contactPayload.message,
+        time: new Date().toLocaleString()
+    });
 }
 
 // RFC 5545 Calendar Invite (.ics) converter (PKT UTC+5 -> UTC)
@@ -821,7 +898,7 @@ async function submitBooking() {
     }
 
     const category = getSelectedCategory();
-    const bookingId = generateId('bk');
+    const bookingId = generateId('bk', state.date);
     const slotHhmm = state.slotHhmm;
     const slotKey = `${state.date}__${slotHhmm}`;
 
@@ -910,20 +987,21 @@ async function submitBooking() {
     };
     renderBookingCard();
 
-    // Dispatch EmailJS asynchronously in the background
-    dispatchBookingEmails(bookingId, bookingData).then((res) => {
+    // Dispatch emails asynchronously (Gmail SMTP first, EmailJS fallback)
+    dispatchBookingEmails(bookingId, bookingData, slotHhmm).then((res) => {
         if (!state.confirmation || state.confirmation.bookingId !== bookingId) return;
         if (res.ok) {
             state.confirmation.emailState = 'sent';
-            state.confirmation.emailMessage = EMAILJS_CUSTOMER_TEMPLATE_ID && res.customerSent
-                ? `Confirmation email sent to ${bookingData.email} and Bacha Hussain.`
-                : `Notification email sent via EmailJS. Download the .ics invite or copy your summary below for your records.`;
-        } else if (res.code === 'GMAIL_RECONNECT_REQUIRED') {
-            state.confirmation.emailState = 'warning';
-            state.confirmation.emailMessage = 'Your booking IS saved and your slot is reserved. Automatic email delivery is paused because the site owner needs to reconnect Gmail in EmailJS. Use "Download Calendar (.ics)" or "Send via WhatsApp" below to keep your full confirmation.';
+            if (res.provider === 'brevo' || res.provider === 'gmail_smtp' || res.provider === 'server_email') {
+                state.confirmation.emailMessage = `Branded confirmation email with calendar invite (.ics) sent to ${bookingData.email}.`;
+            } else {
+                state.confirmation.emailMessage = EMAILJS_CUSTOMER_TEMPLATE_ID && res.customerSent
+                    ? `Confirmation email sent to ${bookingData.email} and Bacha Hussain.`
+                    : `Notification email sent. Download the .ics invite or copy your summary below for your records.`;
+            }
         } else {
             state.confirmation.emailState = 'warning';
-            state.confirmation.emailMessage = 'Your booking IS saved and your slot is reserved, though automatic email could not be delivered right now. Use the buttons below to save your calendar invite or receipt.';
+            state.confirmation.emailMessage = 'Your booking IS confirmed and your slot is reserved, though automatic email could not be delivered right now. Use the buttons below to save your calendar invite or receipt.';
         }
         renderBookingCard();
     });
@@ -1405,11 +1483,29 @@ function renderConfirmation(wrap) {
     const icon = el('div', 'booking-confirmation-icon');
     icon.appendChild(el('i', 'fas fa-check'));
 
+    const refBtn = el('button', 'booking-confirmation-ref');
+    refBtn.type = 'button';
+    refBtn.title = 'Click to copy Booking ID';
+    refBtn.append(
+        el('span', 'booking-ref-label', 'Booking ID'),
+        el('strong', 'booking-ref-code', c.bookingId),
+        el('i', 'fas fa-copy booking-ref-copy')
+    );
+    refBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(c.bookingId);
+            state.copyNotice = `Booking ID ${c.bookingId} copied!`;
+        } catch (_err) {
+            state.copyNotice = `Booking ID: ${c.bookingId}`;
+        }
+        renderBookingCard();
+    });
+
     box.append(
         icon,
-        el('h3', '', 'Booking Confirmed & Saved'),
-        el('p', '', 'Your consultation slot is reserved in the database. Keep your complete confirmation receipt below.'),
-        el('div', 'booking-confirmation-ref', `Reference: ${c.bookingId}`)
+        el('h3', '', 'Booking Confirmed'),
+        el('p', '', 'Your consultation time slot is reserved. A summary of your booking is ready below.'),
+        refBtn
     );
 
     const emailBanner = el('div', `booking-email-banner is-${c.emailState === 'sent' ? 'success' : c.emailState === 'pending' ? 'pending' : 'warning'}`);
@@ -1618,21 +1714,13 @@ function wireContactForm() {
                 submitBtn.disabled = false;
             }, 3500);
 
-            // Try EmailJS in background without blocking or turning button red
-            sendEmailWithTimeout(EMAILJS_ADMIN_TEMPLATE_ID, {
-                user_name: fullName,
-                user_email: email,
-                reply_to: email,
-                to_email: email,
-                title: subject,
-                message,
-                time: new Date().toLocaleString()
-            }).then((emailRes) => {
+            // Try free Gmail SMTP first, EmailJS fallback
+            dispatchContactEmail({ fullName, email, subject, message }).then((emailRes) => {
                 if (emailRes.ok) {
                     noteEl.textContent = 'Email notification delivered as well.';
                 } else {
                     if (emailRes.code === 'GMAIL_RECONNECT_REQUIRED') {
-                        state.adminEmailRelayWarning = 'EmailJS returned 412 (Gmail_API: Invalid grant). Reconnect your Gmail account at dashboard.emailjs.com/admin.';
+                        state.adminEmailRelayWarning = 'Configure GMAIL_USER and GMAIL_APP_PASSWORD in Secrets for free unbranded Gmail SMTP.';
                     }
                     noteEl.textContent = '';
                     const waLink = el('a', '', 'message on WhatsApp');
@@ -1645,15 +1733,8 @@ function wireContactForm() {
             return;
         }
 
-        // Fallback if Firestore wasn't reachable — try EmailJS directly
-        const emailRes = await sendEmailWithTimeout(EMAILJS_ADMIN_TEMPLATE_ID, {
-            user_name: fullName,
-            user_email: email,
-            reply_to: email,
-            title: subject,
-            message,
-            time: new Date().toLocaleString()
-        });
+        // Fallback if Firestore wasn't reachable — try SMTP/EmailJS directly
+        const emailRes = await dispatchContactEmail({ fullName, email, subject, message });
 
         if (emailRes.ok) {
             submitBtn.textContent = 'Message Sent!';
@@ -1687,6 +1768,15 @@ function openAdminModal() {
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    fetch('/api/email-status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+            if (data && typeof data.configured === 'boolean') {
+                state.smtpConfigured = data.configured;
+                if (isCurrentUserAdmin) renderAdminModalBody();
+            }
+        })
+        .catch(() => {});
     ensureFirebase().then(() => {
         if (isCurrentUserAdmin) loadAdminData();
         else renderAdminModalBody();
@@ -1890,17 +1980,13 @@ function renderAdminModalBody() {
         return;
     }
 
-    // Notice about EmailJS Gmail reconnect
+    // Email provider status notice
     const relay = el('div', 'admin-relay-notice');
-    const relayLink = el('a', '', 'dashboard.emailjs.com/admin');
-    relayLink.href = 'https://dashboard.emailjs.com/admin';
-    relayLink.target = '_blank';
-    relayLink.rel = 'noopener noreferrer';
     relay.append(
-        el('strong', '', 'EmailJS Setup Note: '),
-        state.adminEmailRelayWarning || 'If automatic Gmail notifications ever pause (412 Invalid grant), reconnect your Gmail service (service_o4o2gtq) at ',
-        relayLink,
-        '. All bookings and contact messages continue saving safely in Firestore regardless.'
+        el('strong', '', 'Email Delivery: '),
+        state.smtpConfigured
+            ? 'Free branded email service is active — HTML confirmations with .ics calendar invites send with zero EmailJS branding.'
+            : (state.adminEmailRelayWarning || 'Currently using EmailJS fallback (includes EmailJS footer). Add BREVO_API_KEY + BREVO_SENDER_EMAIL (free, no App Password needed) in Settings → Secrets for zero-branding branded emails.')
     );
     body.appendChild(relay);
 
